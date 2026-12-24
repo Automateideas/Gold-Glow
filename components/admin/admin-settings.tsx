@@ -8,16 +8,15 @@ import { DEFAULT_SETTINGS, type SiteSettings } from "@/lib/settings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Field, ImageField, Toggle } from "@/components/admin/fields";
+import { Field, ImageField, PickList, Toggle } from "@/components/admin/fields";
 import { AdminPageHeader } from "@/components/admin/admin-shell";
-import { cn } from "@/lib/utils";
 import { resetSettingsAction, saveSettingsAction } from "@/app/admin/actions";
 
 const SECTIONS = [
   { id: "home", label: "Homepage" },
   { id: "banner", label: "Feature banner" },
-  { id: "contact", label: "Contact & social" },
-  { id: "site", label: "Announcement & SEO" },
+  { id: "contact", label: "Contact and social" },
+  { id: "site", label: "Announcement and Google" },
 ] as const;
 type SectionId = (typeof SECTIONS)[number]["id"];
 
@@ -53,10 +52,10 @@ export function AdminSettings({ initial }: { initial: SiteSettings }) {
     <>
       <AdminPageHeader
         title="Settings"
-        description="Edit the text, banner and contact details shown across your website."
+        description="The text, banner and contact details on your website."
       >
         <Button variant="outline" onClick={reset}>
-          <RotateCcw className="h-4 w-4" /> Reset to defaults
+          <RotateCcw className="h-4 w-4" /> Reset all
         </Button>
         <Button onClick={save} disabled={saving || !dirty}>
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
@@ -65,39 +64,19 @@ export function AdminSettings({ initial }: { initial: SiteSettings }) {
       </AdminPageHeader>
 
       {/* Sub-navigation */}
-      <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Settings sections">
-        {SECTIONS.map((t) => (
-          <button
-            key={t.id}
-            role="tab"
-            aria-selected={section === t.id}
-            onClick={() => setSection(t.id)}
-            className={cn(
-              "rounded-full border px-4 py-2 text-sm font-medium transition-colors",
-              section === t.id
-                ? "border-primary bg-primary text-primary-foreground"
-                : "bg-card text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-6 rounded-2xl border bg-card p-6">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[14rem_minmax(0,44rem)] lg:gap-12">
+        <PickList label="Settings sections" items={[...SECTIONS]} value={section} onPick={setSection} />
+        <div className="min-w-0">
         {section === "home" && (
           <div className="grid gap-5">
-            <Field label="Small badge above the heading">
-              <Input value={s.heroBadge} onChange={(e) => set("heroBadge", e.target.value)} />
-            </Field>
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field label="Heading — first part" hint="dark">
+              <Field label="Heading, left of the product">
                 <Input value={s.heroLine1} onChange={(e) => set("heroLine1", e.target.value)} />
               </Field>
-              <Field label="Heading — gold word" hint="gold">
+              <Field label="Heading, right of the product">
                 <Input value={s.heroGold} onChange={(e) => set("heroGold", e.target.value)} />
               </Field>
-              <Field label="Heading — last word" hint="pink">
+              <Field label="Heading, right side (rest)">
                 <Input value={s.heroAccent} onChange={(e) => set("heroAccent", e.target.value)} />
               </Field>
             </div>
@@ -108,24 +87,24 @@ export function AdminSettings({ initial }: { initial: SiteSettings }) {
                 onChange={(e) => set("heroDescription", e.target.value)}
               />
             </Field>
-            <div className="rounded-xl border p-4">
+            <div>
               <Toggle
-                label="Animated home page (liquid hero, reveals, cursor glow)"
+                label="Animated home page (liquid hero)"
                 checked={s.homeMotion}
                 onChange={(v) => set("homeMotion", v)}
               />
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-1 pl-[3.25rem] text-sm text-muted-foreground">
                 Turn this off for a calm, static home page. Visitors who prefer reduced motion never see
                 the animations either way.
               </p>
             </div>
-            <div className="rounded-xl border p-4">
+            <div>
               <Toggle
                 label="Show the star-rating line under the buttons"
                 checked={s.showRating}
                 onChange={(v) => set("showRating", v)}
               />
-              <p className="mt-1 text-xs text-muted-foreground">
+              <p className="mt-1 pl-[3.25rem] text-sm text-muted-foreground">
                 Only show this if the numbers are real.
               </p>
               {s.showRating && (
@@ -140,8 +119,8 @@ export function AdminSettings({ initial }: { initial: SiteSettings }) {
               )}
             </div>
             <p className="text-xs text-muted-foreground">
-              The product slider next to the heading is controlled from the Products tab
-              (Home carousel switch on each product).
+              The products shown inside the heading are chosen in the Products tab
+              (the &quot;In the home page hero&quot; switch on each product).
             </p>
           </div>
         )}
@@ -153,14 +132,9 @@ export function AdminSettings({ initial }: { initial: SiteSettings }) {
               checked={s.bannerEnabled}
               onChange={(v) => set("bannerEnabled", v)}
             />
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Small badge">
-                <Input value={s.bannerBadge} onChange={(e) => set("bannerBadge", e.target.value)} />
-              </Field>
-              <Field label="Title">
-                <Input value={s.bannerTitle} onChange={(e) => set("bannerTitle", e.target.value)} />
-              </Field>
-            </div>
+            <Field label="Title">
+              <Input value={s.bannerTitle} onChange={(e) => set("bannerTitle", e.target.value)} />
+            </Field>
             <Field label="Text">
               <Textarea
                 rows={3}
@@ -258,7 +232,6 @@ export function AdminSettings({ initial }: { initial: SiteSettings }) {
                 onChange={(e) => set("announcement", e.target.value)}
               />
             </Field>
-            <hr />
             <Field label="Google title" hint="shown in search results & browser tab">
               <Input value={s.seoTitle} onChange={(e) => set("seoTitle", e.target.value)} />
             </Field>
@@ -271,6 +244,7 @@ export function AdminSettings({ initial }: { initial: SiteSettings }) {
             </Field>
           </div>
         )}
+        </div>
       </div>
     </>
   );

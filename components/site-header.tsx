@@ -35,8 +35,8 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
     <>
       {/* Announcement bar (editable in Admin → Settings) */}
       {settings.announcementEnabled && settings.announcement && (
-        <div className="brand-gradient text-primary-foreground">
-          <div className="container flex h-9 items-center justify-center gap-2 overflow-hidden text-center text-xs font-medium">
+        <div className="bg-foreground text-background">
+          <div className="container flex h-9 items-center justify-center overflow-hidden text-center text-sm">
             <span className="truncate">
               <BoldText text={settings.announcement} />
             </span>
@@ -46,8 +46,8 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
 
       <header
         className={cn(
-          "sticky top-0 z-40 w-full border-b transition-all",
-          scrolled ? "glass border-border shadow-sm" : "bg-background border-transparent"
+          "sticky top-0 z-40 w-full border-b bg-background transition-colors",
+          scrolled ? "border-border" : "border-transparent"
         )}
       >
         <div className="container flex h-16 items-center justify-between gap-4">
@@ -76,7 +76,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
                       key={item.href}
                       href={item.href}
                       onClick={() => setMobileOpen(false)}
-                      className="rounded-xl px-3 py-3 text-sm font-medium transition-colors hover:bg-accent"
+                      className="py-2.5 text-2xl font-medium underline-offset-4 hover:underline"
                     >
                       {item.label}
                     </Link>
@@ -89,7 +89,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
           </div>
 
           {/* Desktop nav */}
-          <nav className="hidden items-center gap-1 lg:flex">
+          <nav className="hidden items-center gap-8 lg:flex">
             {NAV.map((item) => {
               const base = item.href.split("?")[0];
               const active = base !== "/" && pathname === base;
@@ -97,9 +97,10 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-full px-4 py-2 text-sm font-medium text-foreground/80 transition-colors hover:bg-accent hover:text-foreground",
-                    active && "text-primary"
+                    "py-2 text-base font-medium decoration-2 underline-offset-8 hover:underline",
+                    active && "text-primary underline"
                   )}
                 >
                   {item.label}
@@ -114,9 +115,6 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
               <Link href="/shop">
                 <Search className="h-5 w-5" />
               </Link>
-            </Button>
-            <Button size="sm" asChild className="hidden sm:inline-flex">
-              <Link href="/shop">Shop</Link>
             </Button>
           </div>
         </div>

@@ -35,8 +35,8 @@ export function InstallApp({ variant = "footer" }: { variant?: "footer" | "heade
 
 const SNOOZE_KEY = "gg-install-snoozed-until";
 const SNOOZE_MS = 7 * 24 * 60 * 60 * 1000;
-/** Chrome/Android: wait a moment after the install event so the page can settle first. */
-const SHOW_AFTER_PROMPT_MS = 1500;
+/** Show the card only after this much of a screen has been scrolled, i.e. past the hero and its buttons. */
+const SHOW_AFTER_SCREENS = 0.9;
 
 function isInstallSnoozed() {
   try {
@@ -54,24 +54,26 @@ function snoozeInstallPrompt() {
 }
 
 /**
- * Our own "Install Gold & Glow" card. On Chrome/Android it appears 1.5 seconds after the
- * browser says the site is installable (instead of waiting for Chrome's small, unreliable
- * prompt); on iPhone, which has no install event, it appears straight away with the
- * Add to Home Screen steps. "Not now" hides it for a week.
+ * Our own "Install Gold & Glow" card, for browsers that can install the site (Chrome/Android)
+ * and for iPhone, where it shows the Add to Home Screen steps. It waits until the visitor has
+ * scrolled past the first screen, and steps aside again at the top, so it never covers the
+ * hero's buttons. "Not now" hides it for a week.
  */
 export function InstallPrompt() {
   const { hidden, canPrompt, isIOS, install } = useInstall();
   const eligible = !hidden && (canPrompt || isIOS);
-  const [armed, setArmed] = React.useState(false);
+  const [pastHero, setPastHero] = React.useState(false);
   const [dismissed, setDismissed] = React.useState(false);
 
   React.useEffect(() => {
     if (!eligible || isInstallSnoozed()) return;
-    const t = window.setTimeout(() => setArmed(true), canPrompt ? SHOW_AFTER_PROMPT_MS : 0);
-    return () => window.clearTimeout(t);
-  }, [eligible, canPrompt]);
+    const check = () => setPastHero(window.scrollY > window.innerHeight * SHOW_AFTER_SCREENS);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [eligible]);
 
-  if (!eligible || !armed || dismissed) return null;
+  if (!eligible || !pastHero || dismissed) return null;
 
   const close = () => {
     snoozeInstallPrompt();

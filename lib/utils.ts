@@ -12,3 +12,8 @@ export function formatINR(amount: number) {
     maximumFractionDigits: 0,
   }).format(amount);
 }
+
+/** A product's accent ("H S% L%") mixed into white: a flat, solid field of its colour. */
+export function tint(shade: string, percent: number) {
+  return `color-mix(in oklab, hsl(${shade}) ${percent}%, white)`;
+}

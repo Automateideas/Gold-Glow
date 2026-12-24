@@ -28,7 +28,7 @@ export const POLICY_PAGES: PolicyPage[] = [
     slug: "privacy",
     title: "Privacy Policy",
     metaDescription:
-      "How Gold & Glow collects, uses and protects your information when you browse our catalogue, message us or join the Glow Club newsletter.",
+      "How Gold & Glow collects, uses and protects your information when you browse our catalogue, message us or join our newsletter.",
     intro:
       "This policy explains what information Gold & Glow (“we”, “us”) collects through this website, why we collect it and the choices you have. We keep it short because we collect very little.",
     updated: "13 November 2026",
@@ -41,7 +41,7 @@ export const POLICY_PAGES: PolicyPage[] = [
       {
         heading: "What we collect",
         body:
-          "**Contact form.** If you write to us, we receive your name, email address, subject and message so we can reply.\n\n**Newsletter (“Join the Glow Club”).** If you subscribe, we store your email address and the date you joined.\n\n**Buy-button clicks.** When you tap a Buy on Amazon, Flipkart or Meesho button, we record which product, which marketplace and the time. This count is anonymous. It is not linked to your name, email or device, and it helps us see which products people are interested in.\n\n**Technical data.** Like any website, our hosting servers briefly see your IP address and browser details when you visit. We use your IP address only to keep the website secure and to limit spam on our forms, and we do not use it to identify you.\n\nWe do not ask for payment details, passwords or government IDs, and we do not use advertising or tracking cookies.",
+          "**Contact form.** If you write to us, we receive your name, email address, subject and message so we can reply.\n\n**Newsletter.** If you subscribe, we store your email address and the date you joined.\n\n**Buy-button clicks.** When you tap a Buy on Amazon, Flipkart or Meesho button, we record which product, which marketplace and the time. This count is anonymous. It is not linked to your name, email or device, and it helps us see which products people are interested in.\n\n**Technical data.** Like any website, our hosting servers briefly see your IP address and browser details when you visit. We use your IP address only to keep the website secure and to limit spam on our forms, and we do not use it to identify you.\n\nWe do not ask for payment details, passwords or government IDs, and we do not use advertising or tracking cookies.",
       },
       {
         heading: "How we use it",

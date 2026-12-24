@@ -19,7 +19,7 @@ export function StarRating({
             key={i}
             style={{ width: size, height: size }}
             className={cn(
-              filled ? "fill-gold text-gold" : "fill-muted text-muted"
+              filled ? "fill-current" : "fill-current opacity-20"
             )}
           />
         );

@@ -6,11 +6,10 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ArrowDown, ArrowUp, ExternalLink, Loader2, Plus, RotateCcw, Save, Trash2 } from "lucide-react";
 import { formatUpdated, type PolicyOverride, type PolicyPage } from "@/lib/pages";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Field } from "@/components/admin/fields";
+import { Field, IconButton, PickList } from "@/components/admin/fields";
 import { AdminPageHeader } from "@/components/admin/admin-shell";
 import { cn } from "@/lib/utils";
 import { resetPolicyAction, savePolicyAction } from "@/app/admin/actions";
@@ -115,11 +114,11 @@ export function AdminPolicies({
     <>
       <AdminPageHeader
         title="Pages"
-        description="Edit your Privacy Policy, Terms, Return & Refund and Payment policy pages."
+        description="Your privacy, terms, returns and payment policy pages."
       >
         <Button variant="outline" asChild>
           <Link href={`/${slug}`} target="_blank">
-            View page <ExternalLink className="h-4 w-4" />
+            <ExternalLink className="h-4 w-4" /> View page
           </Link>
         </Button>
         <Button onClick={save} disabled={saving || !dirty}>
@@ -128,32 +127,15 @@ export function AdminPolicies({
         </Button>
       </AdminPageHeader>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[14rem_1fr]">
-        <div className="flex gap-2 overflow-x-auto lg:flex-col" role="tablist" aria-label="Policy pages">
-          {pages.map((p) => (
-            <button
-              key={p.slug}
-              role="tab"
-              aria-selected={p.slug === slug}
-              onClick={() => pick(p.slug)}
-              className={cn(
-                "flex shrink-0 items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors",
-                p.slug === slug
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "bg-card text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <span>{p.title}</span>
-              {edited(p.slug) && (
-                <Badge variant={p.slug === slug ? "outline" : "soft"} className={p.slug === slug ? "border-white/50 text-white" : ""}>
-                  Edited
-                </Badge>
-              )}
-            </button>
-          ))}
-        </div>
+      <div className="mt-8 grid gap-8 lg:grid-cols-[14rem_minmax(0,44rem)] lg:gap-12">
+        <PickList
+          label="Policy pages"
+          items={pages.map((p) => ({ id: p.slug, label: p.title, edited: edited(p.slug) }))}
+          value={slug}
+          onPick={pick}
+        />
 
-        <div className="rounded-2xl border bg-card p-6">
+        <div className="min-w-0">
           <div className="grid gap-5">
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Page title">
@@ -181,7 +163,7 @@ export function AdminPolicies({
               <Textarea rows={3} value={form.intro} onChange={(e) => setField("intro", e.target.value)} />
             </Field>
 
-            <div className="rounded-xl border border-dashed bg-secondary/30 p-4 text-xs leading-relaxed text-muted-foreground">
+            <div className="rounded-2xl bg-secondary p-5 text-sm leading-relaxed text-muted-foreground">
               <p className="font-semibold text-foreground">How to format the text</p>
               <ul className="mt-1.5 list-disc space-y-0.5 pl-4">
                 <li>Leave a blank line to start a new paragraph.</li>
@@ -197,46 +179,39 @@ export function AdminPolicies({
               </ul>
             </div>
 
-            <div className="grid gap-4">
+            <div className="grid gap-8">
               {form.sections.map((s, i) => (
-                <div key={s.id} className="rounded-xl border p-4">
+                <div key={s.id} className="grid gap-1">
                   <div className="flex items-center gap-2">
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary">
-                      {i + 1}
-                    </span>
+                    <span className="w-6 shrink-0 text-right font-medium">{i + 1}.</span>
                     <Input
                       value={s.heading}
                       onChange={(e) => setSection(s.id, "heading", e.target.value)}
                       placeholder="Section heading"
                       aria-label={`Heading of section ${i + 1}`}
-                      className="h-10 font-medium"
+                      className="font-medium"
                     />
-                    <button
-                      type="button"
+                    <IconButton
                       onClick={() => move(i, -1)}
                       disabled={i === 0}
-                      aria-label="Move section up"
-                      className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border hover:bg-accent disabled:opacity-40"
+                      label="Move section up"
                     >
-                      <ArrowUp className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
+                      <ArrowUp />
+                    </IconButton>
+                    <IconButton
                       onClick={() => move(i, 1)}
                       disabled={i === form.sections.length - 1}
-                      aria-label="Move section down"
-                      className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border hover:bg-accent disabled:opacity-40"
+                      label="Move section down"
                     >
-                      <ArrowDown className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
+                      <ArrowDown />
+                    </IconButton>
+                    <IconButton
                       onClick={() => remove(s.id)}
-                      aria-label="Delete section"
-                      className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border text-destructive hover:bg-destructive/10"
+                      label="Delete section"
+                      danger
                     >
-                      <Trash2 className="h-4 w-4" />
-                    </button>
+                      <Trash2 />
+                    </IconButton>
                   </div>
                   <Textarea
                     rows={6}

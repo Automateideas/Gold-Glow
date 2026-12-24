@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { subscribeAction } from "@/app/actions";
 
-/** Footer "Join the Glow Club" form. Saves the email (Admin → Subscribers). */
+/** Footer newsletter form. Saves the email (Admin → Subscribers). */
 export function NewsletterForm() {
   const [pending, setPending] = React.useState(false);
 
@@ -34,9 +34,9 @@ export function NewsletterForm() {
         name="email"
         required
         autoComplete="email"
-        placeholder="Enter your email"
+        placeholder="you@email.com"
         aria-label="Email address"
-        className="h-12 border-white/30 bg-white/95 text-foreground placeholder:text-muted-foreground"
+        className="h-12 rounded-full border-white bg-white px-5 text-base text-foreground placeholder:text-muted-foreground"
       />
       {/* Honeypot — hidden from people, bots fill it in */}
       <input
@@ -47,11 +47,11 @@ export function NewsletterForm() {
         aria-hidden="true"
         className="hidden"
       />
-      <Button type="submit" size="lg" disabled={pending} className="shrink-0 whitespace-nowrap">
+      <Button type="submit" size="lg" disabled={pending} className="shrink-0 whitespace-nowrap bg-foreground hover:bg-white hover:text-foreground">
         {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Subscribe"}
       </Button>
     </form>
-    <p className="mt-2 text-xs text-primary-foreground/80">
+    <p className="mt-3 text-sm">
       We only email about launches and where to buy. Unsubscribe any time. See our{" "}
       <Link href="/privacy" className="underline">
         Privacy Policy

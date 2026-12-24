@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, ChevronRight } from "lucide-react";
 import { getAllProducts } from "@/lib/catalog";
-import { CATEGORY_PAGES, categoryHref, categoryMeta } from "@/lib/categories";
+import { categoryMeta } from "@/lib/categories";
 import { getCategoryPage } from "@/lib/site-data";
 import { absoluteUrl } from "@/lib/site-url";
+import { tint } from "@/lib/utils";
+import { Breadcrumb } from "@/components/breadcrumb";
+import { CategoryShelf } from "@/components/category-shelf";
 import { Button } from "@/components/ui/button";
+import { KeepHyphens } from "@/components/keep-hyphens";
 import { ProductCard } from "@/components/product-card";
 import { SectionHeading } from "@/components/section-heading";
 
@@ -40,7 +42,6 @@ export default async function CategoryPage({ params }: Params) {
 
   const all = await getAllProducts();
   const items = all.filter((p) => p.category === page.name);
-  const others = CATEGORY_PAGES.filter((c) => c.slug !== page.slug);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -72,138 +73,85 @@ export default async function CategoryPage({ params }: Params) {
   };
 
   return (
-    <div className="container py-8 sm:py-12">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).split("<").join("\\u003c") }}
       />
 
-      {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Link href="/" className="hover:text-primary">
-          Home
-        </Link>
-        <ChevronRight className="h-3.5 w-3.5" />
-        <Link href="/shop" className="hover:text-primary">
-          Shop
-        </Link>
-        <ChevronRight className="h-3.5 w-3.5" />
-        <span className="text-foreground">{page.name}</span>
-      </nav>
-
-      {/* Heading + intro */}
-      <header className="mt-6 max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">
-          {categoryMeta(page.name)?.blurb ?? "Gold & Glow"}
-        </p>
-        <h1 className="mt-2 font-serif text-4xl font-bold tracking-tight sm:text-5xl">
-          {page.h1}
-        </h1>
-        <div className="mt-4 space-y-3 text-muted-foreground">
-          {page.intro.map((para) => (
-            <p key={para}>{para}</p>
-          ))}
+      <header style={{ background: tint(items[0]?.shade ?? "336 100% 45%", 34) }}>
+        <div className="container pb-12 pt-6 lg:pb-16">
+          <Breadcrumb
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Shop", href: "/shop" },
+            ]}
+            current={page.name}
+          />
+          <div className="mt-8 grid gap-8 lg:grid-cols-2 lg:items-end lg:gap-16">
+            <h1 className="display text-5xl sm:text-7xl"><KeepHyphens text={page.h1} /></h1>
+            <div className="max-w-xl space-y-3 text-lg leading-snug">
+              {page.intro.map((para) => (
+                <p key={para}>{para}</p>
+              ))}
+            </div>
+          </div>
         </div>
       </header>
 
-      {/* Products */}
-      <section className="mt-10" aria-label={`${page.name} products`}>
+      <section className="container py-14 lg:py-20" aria-label={`${page.name} products`}>
         {items.length === 0 ? (
-          <div className="rounded-2xl border bg-card p-10 text-center">
-            <p className="font-semibold">New products coming soon</p>
-            <p className="mt-1 text-sm text-muted-foreground">
-              We are adding products to this category. Meanwhile, browse the full range.
-            </p>
-            <Button className="mt-5" asChild>
-              <Link href="/shop">
-                Shop all products <ArrowRight className="h-4 w-4" />
-              </Link>
+          <div>
+            <p className="text-2xl font-medium">Nothing in this category yet</p>
+            <p className="mt-2 text-lg text-muted-foreground">We are adding products here. The full range is in the shop.</p>
+            <Button size="lg" className="mt-6" asChild>
+              <Link href="/shop">Shop all products</Link>
             </Button>
           </div>
         ) : (
-          <>
-            <p className="text-sm text-muted-foreground">
-              {items.length} {items.length === 1 ? "product" : "products"}
-            </p>
-            <div className="mt-4 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-              {items.map((p, i) => (
-                <ProductCard key={p.id} product={p} eager={i < 4} />
-              ))}
-            </div>
-          </>
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {items.map((p, i) => (
+              <ProductCard key={p.id} product={p} eager={i < 4} />
+            ))}
+          </div>
         )}
       </section>
 
-      {/* Quick guide — built from the live product data */}
+      {/* Choosing between them: built from the live product data */}
       {items.length > 0 && (
-        <section className="mt-16 grid gap-10 lg:grid-cols-2">
+        <section className="container grid gap-12 pb-20 lg:grid-cols-2 lg:gap-20 lg:pb-28">
           <div>
-            <h2 className="font-serif text-2xl font-bold sm:text-3xl">
-              Which {page.name.toLowerCase()} is right for you?
-            </h2>
-            <ul className="mt-5 space-y-3 text-sm text-muted-foreground">
+            <SectionHeading title={`Which ${page.name.toLowerCase()} is right for you?`} />
+            <ul className="mt-7 max-w-xl list-disc space-y-3 pl-5 text-lg text-muted-foreground marker:text-primary">
               {page.tips.map((t) => (
-                <li key={t} className="flex gap-3">
-                  <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                  <span>{t}</span>
-                </li>
+                <li key={t}>{t}</li>
               ))}
             </ul>
           </div>
-          <div className="overflow-hidden rounded-2xl border bg-card">
-            <p className="border-b px-5 py-3 text-sm font-semibold">Quick guide</p>
-            <ul className="divide-y">
+          <div className="text-lg">
+            <ul className="space-y-5">
               {items.map((p) => (
-                <li key={p.id} className="flex items-start justify-between gap-4 px-5 py-3 text-sm">
-                  <Link href={`/product/${p.slug}`} className="font-medium hover:text-primary">
+                <li key={p.id}>
+                  <Link href={`/product/${p.slug}`} className="font-medium underline-offset-4 hover:underline">
                     {p.name}
                   </Link>
-                  <span className="shrink-0 text-right text-xs text-muted-foreground">
-                    {[p.skinType, p.size].filter(Boolean).join(" · ")}
-                  </span>
+                  <span className="block text-muted-foreground">{[p.skinType, p.size].filter(Boolean).join(", ")}</span>
                 </li>
               ))}
             </ul>
+            <h2 className="mt-10 font-medium">Where to buy {page.name.toLowerCase()}</h2>
+            <p className="mt-1 max-w-xl text-muted-foreground">
+              Open a product and tap Buy on Amazon, Flipkart or Meesho. The marketplace you choose handles the order,
+              delivery and returns.
+            </p>
           </div>
         </section>
       )}
 
-      {/* Where to buy */}
-      <section className="mt-16 rounded-3xl border bg-secondary/40 p-8 text-center sm:p-10">
-        <h2 className="font-serif text-2xl font-bold">Where to buy {page.name.toLowerCase()}</h2>
-        <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
-          Open any product above and tap Buy on Amazon, Flipkart or Meesho. Orders, delivery and
-          returns are handled by the marketplace you choose.
-        </p>
-      </section>
-
-      {/* Other categories (internal links) */}
-      <section className="mt-16">
-        <SectionHeading eyebrow="Keep exploring" title="Shop other categories" />
-        <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {others.map((c) => {
-            const meta = categoryMeta(c.name);
-            return (
-              <Link
-                key={c.slug}
-                href={categoryHref(c.name)}
-                className="group flex flex-col items-center gap-3 rounded-2xl border bg-card p-4 text-center shadow-sm transition-all hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg"
-              >
-                {meta && (
-                  <div className="relative aspect-square w-full overflow-hidden rounded-xl bg-secondary/40">
-                    <Image
-                      src={meta.image}
-                      alt=""
-                      fill
-                      sizes="160px"
-                      className="object-contain p-3 transition-transform duration-500 group-hover:scale-110"
-                    />
-                  </div>
-                )}
-                <span className="text-sm font-semibold leading-tight">{c.name}</span>
-              </Link>
-            );
-          })}
+      <section className="container pb-20 lg:pb-28">
+        <SectionHeading title="Other categories" />
+        <div className="mt-12">
+          <CategoryShelf exclude={page.name} />
         </div>
       </section>
     </div>

@@ -1,10 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, Send } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,9 +29,9 @@ export function ContactForm() {
   }
 
   return (
-    <Card className="p-6 sm:p-8">
-      <h2 className="text-lg font-semibold">Send us a message</h2>
-      <form onSubmit={onSubmit} className="mt-5 grid gap-4">
+    <div>
+      <h2 className="display text-3xl sm:text-4xl">Send us a message</h2>
+      <form onSubmit={onSubmit} className="mt-7 grid gap-5">
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-1.5">
             <Label htmlFor="name">Name</Label>
@@ -73,25 +72,23 @@ export function ContactForm() {
           aria-hidden="true"
           className="hidden"
         />
-        <Button type="submit" size="lg" disabled={sending}>
+        <Button type="submit" size="lg" disabled={sending} className="justify-self-start">
           {sending ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" /> Sending…
             </>
           ) : (
-            <>
-              Send message <Send className="h-4 w-4" />
-            </>
+            "Send message"
           )}
         </Button>
       </form>
-      <p className="mt-4 text-xs text-muted-foreground">
+      <p className="mt-4 text-sm text-muted-foreground">
         We use your details only to reply to you. See our{" "}
         <Link href="/privacy" className="text-primary underline">
           Privacy Policy
         </Link>
         .
       </p>
-    </Card>
+    </div>
   );
 }

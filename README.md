@@ -14,14 +14,15 @@ Built with **Next.js 16 (App Router, Turbopack)**, **React 19**, **TypeScript**,
   Talc & Powder, Toner & Mist, Aloe Gel) using the brand's actual product photography.
 - **Marketplace links** — every product shows "Buy on Amazon / Flipkart / Meesho"
   buttons (product page) and quick colour-coded chips (product cards).
-- **Homepage** — hero, category grid, bestsellers, talc feature banner, ingredient
-  promise, customer reviews, newsletter.
+- **Homepage** — 3D liquid hero, bestsellers, products by ingredient, talc feature banner,
+  categories, customer reviews, newsletter.
 - **Shop page** — live search, category filters, and sorting (featured / price / rating).
 - **Product detail** — image gallery with thumbnails, benefits, "Where to buy"
-  marketplace buttons, accordions (description, ingredients, how-to-use), related products.
+  marketplace buttons, description, ingredients and how-to-use open on the page, related products.
 - **About** and **Contact** pages (with FAQ + working demo form).
-- Premium **Champagne Gold & Charcoal** theming, light/dark tokens, custom fonts
-  (Playfair Display + Poppins), animations, SEO metadata.
+- Look taken from the packs: the printed wordmark (`public/icons/wordmark.png`), one font (Jost), brand pink on
+  white, and flat fields of each product's accent colour (`tint()` in `lib/utils.ts`). Every photo sits in the
+  hero's capsule shape (`components/product-photo.tsx`).
 
 ## 🔗 Adding your marketplace links
 
@@ -118,7 +119,7 @@ wrong attempts from one IP lock login for 15 minutes.
 
 | Tab | What you can do |
 | --- | --- |
-| **Products** | Add, edit, delete, duplicate, search/filter; hide a product without deleting it; "Home carousel", Bestseller and New switches; image upload (auto-resized to WebP) |
+| **Products** | Add, edit, delete, duplicate, search/filter; hide a product without deleting it; "In the home page hero", Bestseller and New switches; image upload (auto-resized to WebP) |
 | **Categories** | Heading, intro text, tips and Google title/description of each category page (`/shop/face-wash` …) |
 | **Reviews** | The customer stories on the homepage (until you add your own, 3 built-in samples show) |
 | **Pages** | Privacy Policy, Terms of Use, Return & Refund and Payment policy: edit sections, bold/bullets/links, auto "Last updated" |
@@ -165,8 +166,8 @@ The site can be installed on a phone or computer like an app (Add to Home Screen
 - **Install button + popup:** an "Install" button in the header (and "Install app" in the footer) stays
   visible until the site runs as an installed app. It opens the browser's install dialog when one is
   available; otherwise it explains how to install from the browser menu (iPhone: Share → Add to Home
-  Screen). A small "Install Gold & Glow" card also pops up 1.5 s after the browser says the site is
-  installable (right away on iPhone); "Not now" hides it for 7 days
+  Screen). A small "Install Gold & Glow" card also appears once the visitor has scrolled
+  past the first screen (and hides again at the top, so it never covers the hero buttons); "Not now" hides it for 7 days
   (`components/install-app.tsx`).
 - Chrome fires its install event only once, often before the page has hydrated, so a tiny head script in
   `app/layout.tsx` keeps it (`window.__ggInstall`), and the service worker registers right after
@@ -201,24 +202,18 @@ Speed notes:
 - The home-page animations can be switched off in **Admin → Settings → Homepage** ("Animated home page"),
   handy for comparing the animated and the calm version in front of a client.
 
-## ✨ "Liquid Glow" home page (Anime.js)
+## ✨ "Liquid Glow" home page (Three.js)
 
-The home page uses [Anime.js](https://animejs.com) v4 for a look built around the brand's *glow*, not generic fade-ups:
+The home page uses [Three.js](https://threejs.org) for one memorable moment, the hero liquid: a look built around the brand's *glow*, not generic fade-ups:
 
-- **Liquid drop hero** ([`components/hero-stage.tsx`](components/hero-stage.tsx), [`hero-carousel.tsx`](components/hero-carousel.tsx), [`lib/blob.ts`](lib/blob.ts)):
-  each product sits in a slowly morphing organic drop with a halo in the product's own accent colour
-  (the "Accent colour" field in Admin → Products). When the product changes, that colour floods the whole hero
-  from the drop outwards, so rose water turns the page pink, aloe green, honey gold.
-- **Intro ripple:** the hero text is uncovered by a circle spreading out of the drop.
-- **Light sweep:** section headings are revealed by a soft, feathered sweep of light.
-- **Liquid fill:** card grids fill up from the bottom like liquid filling a bottle.
-- **Cursor glow:** on desktop a soft gold light follows the mouse and lights up the card under it.
-
-All of it only decorates server-rendered HTML (the content is in the page source for SEO) and lives in
-[`components/home-motion.tsx`](components/home-motion.tsx). Nothing is hidden unless JavaScript flags the page
-(`motion` class on `<html>`, set by a tiny nonce'd script in `app/layout.tsx`). Visitors who prefer reduced motion
-get a static page (the drop keeps its shape but doesn't move), and if the animation code never starts the class
-is removed after 4 s. To animate another block on the home page, add `data-reveal` (or `data-reveal-stagger` on a grid).
+- **3D liquid hero** ([`lib/liquid-scene.ts`](lib/liquid-scene.ts), [`hero-liquid.tsx`](components/hero-liquid.tsx), [`hero-stage.tsx`](components/hero-stage.tsx), [`hero-carousel.tsx`](components/hero-carousel.tsx)):
+  gel in the product's own accent colour (the "Accent colour" field in Admin → Products) pours around a tall lens holding the
+  product. Beads of molten gold orbit it and melt back in, and the cursor pulls the liquid. When the product changes, the new
+  colour runs round the ring and floods the hero background.
+  Three.js is downloaded only after the page is up; resolution drops automatically on slower GPUs; it stops when off screen.
+  Reduced motion or animations switched off: one still frame. No WebGL: a plain ring in the product's colour.
+Everything else on the page is shown straight away, with no scroll or intro reveals: they hid the text until JavaScript had
+run and made scrolling heavy on phones.
 
 ## 🔒 Security & code quality
 

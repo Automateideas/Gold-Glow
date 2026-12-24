@@ -28,13 +28,11 @@ export function EmptyState({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="mt-10 flex flex-col items-center gap-4 rounded-2xl border bg-card py-16 text-center">
-      <div className="grid h-16 w-16 place-items-center rounded-full bg-secondary">
-        <Icon className="h-7 w-7 text-primary" />
-      </div>
+    <div className="mt-10 flex max-w-xl flex-col items-start gap-5 rounded-[2.25rem] bg-secondary p-8 sm:p-10">
+      <Icon className="h-8 w-8 text-primary" />
       <div>
-        <p className="font-semibold">{title}</p>
-        <p className="mx-auto max-w-sm text-sm text-muted-foreground">{text}</p>
+        <p className="text-2xl font-medium tracking-tight">{title}</p>
+        <p className="mt-2 text-base text-muted-foreground">{text}</p>
       </div>
       {children}
     </div>

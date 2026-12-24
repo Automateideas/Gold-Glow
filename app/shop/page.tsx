@@ -26,18 +26,7 @@ export default async function ShopPage({
   const allProducts = await getAllProducts();
   return (
     <div className="container py-10 sm:py-14">
-      <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">
-          The collection
-        </p>
-        <h1 className="mt-2 font-serif text-4xl font-bold tracking-tight sm:text-5xl">
-          Shop Gold &amp; Glow
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          Clean, herbal-inspired essentials for face and body. Find your perfect
-          match and build a ritual that glows.
-        </p>
-      </div>
+      <h1 className="display text-5xl sm:text-7xl xl:text-8xl">Everything we make</h1>
       <div className="mt-10">
         <ShopClient initialCategory={sp.category} allProducts={allProducts} focusSearch={sp[SHOP_SEARCH_PARAM] === "1"} />
       </div>

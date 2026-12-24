@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight } from "lucide-react";
 import { getProductBySlug, getRelatedProducts } from "@/lib/catalog";
 import { ProductDetail } from "@/components/product-detail";
 import { ProductCard } from "@/components/product-card";
@@ -76,7 +74,7 @@ export default async function ProductPage({
   };
 
   return (
-    <div className="container py-8 sm:py-12">
+    <div>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).split("<").join("\\u003c") }}
@@ -85,35 +83,18 @@ export default async function ProductPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Link href="/" className="hover:text-primary">Home</Link>
-        <ChevronRight className="h-3.5 w-3.5" />
-        <Link href="/shop" className="hover:text-primary">Shop</Link>
-        <ChevronRight className="h-3.5 w-3.5" />
-        <Link
-          href={categoryHref(product.category)}
-          className="hover:text-primary"
-        >
-          {product.category}
-        </Link>
-        <ChevronRight className="h-3.5 w-3.5" />
-        <span className="truncate text-foreground">{product.name}</span>
-      </nav>
+      <ProductDetail product={product} />
 
-      <div className="mt-8">
-        <ProductDetail product={product} />
-      </div>
-
-      {/* Related */}
-      <section className="mt-20">
-        <SectionHeading eyebrow="You may also love" title="Complete your ritual" />
-        <div className="mt-8 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4">
-          {related.map((p) => (
-            <ProductCard key={p.id} product={p} />
-          ))}
-        </div>
-      </section>
+      {related.length > 0 && (
+        <section className="container pb-20 lg:pb-28">
+          <SectionHeading title="More to try" />
+          <div className="mt-12 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+            {related.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

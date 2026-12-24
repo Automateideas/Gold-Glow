@@ -26,9 +26,9 @@ export function SiteChrome({
   return (
     <>
       <SiteHeader settings={settings} />
-      {/* Extra room at the bottom on phones so the tab bar never covers the footer. */}
-      <div className="pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0">
-        <main>{children}</main>
+      {/* Extra room at the bottom on phones so the tab bar never covers the footer (pink, like the footer). */}
+      <div className="bg-primary pb-[calc(4.25rem+env(safe-area-inset-bottom))] lg:pb-0">
+        <main className="bg-background">{children}</main>
         <SiteFooter settings={settings} />
       </div>
       <MobileBottomNav />

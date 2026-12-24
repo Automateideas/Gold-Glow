@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { CATEGORIES, type Category, type Product } from "@/lib/products";
 import { ProductCard } from "@/components/product-card";
 import { Button } from "@/components/ui/button";
@@ -13,13 +13,13 @@ type SortKey = "featured" | "price-asc" | "price-desc" | "rating";
 
 const SORTS: { key: SortKey; label: string }[] = [
   { key: "featured", label: "Featured" },
-  { key: "price-asc", label: "Price: Low to High" },
-  { key: "price-desc", label: "Price: High to Low" },
-  { key: "rating", label: "Top Rated" },
+  { key: "price-asc", label: "Price, low to high" },
+  { key: "price-desc", label: "Price, high to low" },
+  { key: "rating", label: "Top rated" },
 ];
 
 const ALL = "All" as const;
-/** Cards in the first row of the grid (4 on wide screens): their images load eagerly. */
+/** Cards in the first two rows of the grid: their images load eagerly. */
 const ABOVE_THE_FOLD_CARDS = 4;
 
 export function ShopClient({
@@ -93,84 +93,83 @@ export function ShopClient({
 
   return (
     <div>
-      {/* Controls */}
-      <div className="flex flex-col gap-4">
-        <div className="relative max-w-md">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      {/* Category tabs: one sideways-scrolling row on phones */}
+      <div
+        role="group"
+        aria-label="Filter by category"
+        className="no-scrollbar -mx-4 flex gap-x-6 overflow-x-auto px-4 py-1 lg:mx-0 lg:flex-wrap lg:gap-x-8 lg:px-0"
+      >
+        {chips.map((c) => (
+          <button
+            key={c}
+            type="button"
+            onClick={() => setCategory(c)}
+            aria-pressed={category === c}
+            className={cn(
+              "shrink-0 whitespace-nowrap py-1.5 text-2xl font-medium tracking-tight decoration-2 underline-offset-8 hover:underline lg:text-3xl",
+              category === c && "text-primary underline"
+            )}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative w-full sm:max-w-md">
+          <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             id={SHOP_SEARCH_ID}
             ref={searchRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search products, ingredients…"
-            className="pl-10"
+            placeholder="Search by product or ingredient"
+            aria-label="Search products"
+            className="h-12 rounded-full pl-11 pr-11 text-base"
           />
           {query && (
             <button
+              type="button"
               onClick={() => setQuery("")}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-2 text-muted-foreground hover:text-foreground"
               aria-label="Clear search"
             >
               <X className="h-4 w-4" />
             </button>
           )}
         </div>
-
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          {/* Category chips */}
-          <div className="flex flex-wrap gap-2">
-            {chips.map((c) => (
-              <button
-                key={c}
-                onClick={() => setCategory(c)}
-                className={cn(
-                  "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
-                  category === c
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-background hover:bg-accent"
-                )}
-              >
-                {c}
-              </button>
-            ))}
-          </div>
-
-          {/* Sort */}
-          <div className="flex items-center gap-2">
-            <SlidersHorizontal className="h-4 w-4 text-muted-foreground" />
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortKey)}
-              className="h-10 rounded-xl border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {SORTS.map((s) => (
-                <option key={s.key} value={s.key}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
+        <select
+          value={sort}
+          onChange={(e) => setSort(e.target.value as SortKey)}
+          aria-label="Sort products"
+          className="h-12 rounded-full border border-input bg-background px-4 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          {SORTS.map((s) => (
+            <option key={s.key} value={s.key}>
+              {s.label}
+            </option>
+          ))}
+        </select>
       </div>
 
-      <p className="mt-6 text-sm text-muted-foreground">
-        Showing <span className="font-semibold text-foreground">{filtered.length}</span>{" "}
+      <p role="status" className="mt-6 text-muted-foreground">
+        {filtered.length}{" "}
         {filtered.length === 1 ? "product" : "products"}
         {category !== ALL && ` in ${category}`}
       </p>
 
       {/* Grid */}
       {filtered.length > 0 ? (
-        <div className="mt-6 grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5">
           {filtered.map((p, i) => (
-            <ProductCard key={p.id} product={p} eager={i < ABOVE_THE_FOLD_CARDS} />
+            <ProductCard key={p.id} product={p} eager={i < ABOVE_THE_FOLD_CARDS} wide />
           ))}
         </div>
       ) : (
-        <div className="mt-16 flex flex-col items-center gap-3 text-center">
-          <p className="text-lg font-semibold">No products found</p>
-          <p className="text-sm text-muted-foreground">
-            Try a different search or category.
+        <div className="mt-12 flex flex-col items-start gap-3">
+          <p className="text-2xl font-medium">No products match</p>
+          <p className="text-muted-foreground">
+            Try another word, like aloe or rose, or look in all categories.
           </p>
           <Button
             variant="outline"
@@ -179,7 +178,7 @@ export function ShopClient({
               setCategory(ALL);
             }}
           >
-            Reset filters
+            Show all products
           </Button>
         </div>
       )}

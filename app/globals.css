@@ -4,38 +4,38 @@
 
 @layer base {
   :root {
-    --background: 30 50% 99%;
-    --foreground: 340 25% 14%;
+    --background: 0 0% 100%;
+    --foreground: 331 61% 12%;
 
     --card: 0 0% 100%;
-    --card-foreground: 340 25% 14%;
+    --card-foreground: 331 61% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 340 25% 14%;
+    --popover-foreground: 331 61% 12%;
 
     /* Gold & Glow brand magenta */
-    --primary: 335 82% 46%;
+    --primary: 336 100% 45%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 336 44% 96%;
-    --secondary-foreground: 335 60% 30%;
+    --secondary: 340 80% 96%;
+    --secondary-foreground: 331 61% 18%;
 
-    --muted: 336 30% 96%;
-    --muted-foreground: 340 10% 44%;
+    --muted: 340 40% 96%;
+    --muted-foreground: 331 18% 36%;
 
-    --accent: 336 60% 95%;
-    --accent-foreground: 335 60% 30%;
+    --accent: 340 80% 95%;
+    --accent-foreground: 331 61% 18%;
 
     /* soft champagne gold */
-    --gold: 40 46% 52%;
+    --gold: 40 70% 45%;
     --gold-foreground: 40 40% 16%;
 
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 336 24% 90%;
-    --input: 336 24% 90%;
-    --ring: 335 82% 46%;
+    --border: 335 25% 86%;
+    --input: 335 20% 70%;
+    --ring: 336 100% 45%;
 
     --radius: 0.85rem;
   }
@@ -82,29 +82,20 @@
   .text-balance {
     text-wrap: balance;
   }
-  .gold-text {
-    background: linear-gradient(
-      100deg,
-      hsl(40 55% 42%),
-      hsl(44 70% 62%),
-      hsl(38 50% 40%)
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  /* Headline setting: tight and heavy, like the names on the packs. */
+  .display {
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 0.96;
+    text-wrap: balance;
   }
-  .brand-gradient {
-    background: linear-gradient(
-      120deg,
-      hsl(335 82% 46%),
-      hsl(320 75% 52%),
-      hsl(350 78% 55%)
-    );
-  }
-  .glass {
-    background: hsl(0 0% 100% / 0.72);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+  /* The pack wordmark, painted in the current text colour. */
+  .wordmark {
+    display: block;
+    aspect-ratio: var(--wordmark-ratio);
+    background: currentColor;
+    -webkit-mask: url("/icons/wordmark.png") center / contain no-repeat;
+    mask: url("/icons/wordmark.png") center / contain no-repeat;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
@@ -115,83 +106,6 @@
   }
 }
 
-/* Utility marquee track */
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee 28s linear infinite;
-}
-
-/* ------------------------------------------------------------------ */
-/* Home page motion, "Liquid Glow" (see components/home-motion.tsx).   */
-/* Elements are only hidden when JS has flagged the page "motion", so  */
-/* without JavaScript or with reduced motion everything stays visible. */
-/* ------------------------------------------------------------------ */
-
-/* Intro: hero text is uncovered by a circle that spreads from the product drop. */
-html.motion [data-motion-scope] [data-ripple] {
-  clip-path: circle(0px at 100% 50%);
-}
-html.motion [data-motion-scope] [data-ripple-source] {
-  opacity: 0;
-}
-
-/* Headings and blocks: a feathered sweep of light (soft edge, not a hard wipe). */
-html.motion [data-motion-scope] [data-reveal] {
-  -webkit-mask-image: linear-gradient(90deg, #000 -16%, transparent 0%);
-  mask-image: linear-gradient(90deg, #000 -16%, transparent 0%);
-}
-html.motion [data-motion-scope] [data-reveal="right"] {
-  -webkit-mask-image: linear-gradient(270deg, #000 -16%, transparent 0%);
-  mask-image: linear-gradient(270deg, #000 -16%, transparent 0%);
-}
-
-/* Grids: each card fills up from the bottom, like liquid filling a bottle. */
-html.motion [data-motion-scope] [data-reveal-stagger] > * {
-  clip-path: inset(100% 0 0 0 round 22px);
-}
-
-/* A soft gold light that follows the mouse (desktop only). */
-.cursor-glow {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 30;
-  width: 460px;
-  height: 460px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.4s;
-  background: radial-gradient(circle, hsl(var(--gold) / 0.24), hsl(var(--primary) / 0.07) 45%, transparent 68%);
-  will-change: transform;
-}
-
-/* ...and it lights up whichever card it is over (JS paints the gradient into .glow-layer). */
-[data-glow] {
-  position: relative;
-}
-.glow-layer {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.35s;
-}
-[data-glow]:hover > .glow-layer {
-  opacity: 1;
-}
-
-/* The halo colour behind the hero product fades when the product changes. */
-svg stop {
-  transition: stop-color 0.9s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cursor-glow {
-    display: none;
-  }
-}
 
 /* ---- Fixed UI that must clear the phone tab bar (shown below the `lg` breakpoint) ---- */
 :root {

@@ -6,11 +6,10 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { ExternalLink, Loader2, RotateCcw, Save } from "lucide-react";
 import type { CategoryOverride, CategoryPage } from "@/lib/categories";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Field } from "@/components/admin/fields";
+import { Field, PickList } from "@/components/admin/fields";
 import { AdminPageHeader } from "@/components/admin/admin-shell";
 import { cn } from "@/lib/utils";
 import { resetCategoryAction, saveCategoryAction } from "@/app/admin/actions";
@@ -104,11 +103,11 @@ export function AdminCategories({
     <>
       <AdminPageHeader
         title="Categories"
-        description="Edit the heading, intro text and Google title/description of each category page (like /shop/face-wash)."
+        description="The heading, intro and Google text of each category page."
       >
         <Button variant="outline" asChild>
           <Link href={`/shop/${slug}`} target="_blank">
-            View page <ExternalLink className="h-4 w-4" />
+            <ExternalLink className="h-4 w-4" /> View page
           </Link>
         </Button>
         <Button onClick={save} disabled={saving || !dirty}>
@@ -117,36 +116,18 @@ export function AdminCategories({
         </Button>
       </AdminPageHeader>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[14rem_1fr]">
-        {/* Category list */}
-        <div className="flex gap-2 overflow-x-auto lg:flex-col" role="tablist" aria-label="Categories">
-          {pages.map((p) => (
-            <button
-              key={p.slug}
-              role="tab"
-              aria-selected={p.slug === slug}
-              onClick={() => pick(p.slug)}
-              className={cn(
-                "flex shrink-0 items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-colors",
-                p.slug === slug
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "bg-card text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <span>{p.name}</span>
-              {customized(p.slug) && (
-                <Badge variant={p.slug === slug ? "outline" : "soft"} className={p.slug === slug ? "border-white/50 text-white" : ""}>
-                  Edited
-                </Badge>
-              )}
-            </button>
-          ))}
-        </div>
+      <div className="mt-8 grid gap-8 lg:grid-cols-[14rem_minmax(0,44rem)] lg:gap-12">
+        <PickList
+          label="Categories"
+          items={pages.map((p) => ({ id: p.slug, label: p.name, edited: customized(p.slug) }))}
+          value={slug}
+          onPick={pick}
+        />
 
         {/* Editor */}
-        <div className="rounded-2xl border bg-card p-6">
+        <div className="min-w-0">
           <div className="grid gap-5">
-            <Field label="Page heading (H1)">
+            <Field label="Page heading">
               <Input value={form.h1} onChange={(e) => set("h1", e.target.value)} />
             </Field>
 

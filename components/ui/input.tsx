@@ -11,6 +11,8 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
           className
         )}
         ref={ref}
+        // Mail and password extensions add their own attributes to inputs before React loads.
+        suppressHydrationWarning
         {...props}
       />
     );

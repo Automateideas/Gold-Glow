@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Inbox, Mail, MailOpen, Trash2 } from "lucide-react";
 import type { MessageRow } from "@/lib/site-data";
-import { Badge } from "@/components/ui/badge";
 import { AdminPageHeader } from "@/components/admin/admin-shell";
 import { AdminError, EmptyState } from "@/components/admin/admin-notice";
 import { deleteMessageAction, setMessageReadAction } from "@/app/admin/actions";
@@ -48,7 +47,7 @@ export function AdminMessages({
     <>
       <AdminPageHeader
         title="Messages"
-        description={`Sent from your Contact page. ${unread} unread.`}
+        description={unread ? `${unread} unread, sent from your Contact page.` : "Sent from your Contact page. All read."}
       />
 
       {loadError ? (
@@ -60,50 +59,50 @@ export function AdminMessages({
           text="When a visitor uses the Contact form, their message shows up here."
         />
       ) : (
-        <div className="mt-6 grid gap-3">
+        <div className="mt-8 max-w-4xl divide-y">
           {messages.map((m) => (
-            <div key={m.id} className="overflow-hidden rounded-2xl border bg-card">
+            <div key={m.id} className="py-1">
               <button
                 type="button"
                 onClick={() => expand(m)}
-                className="flex w-full items-start justify-between gap-4 p-5 text-left transition-colors hover:bg-secondary/30"
+                className="flex w-full items-start justify-between gap-4 rounded-3xl p-4 text-left transition-colors hover:bg-secondary/60"
                 aria-expanded={open === m.id}
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className={m.is_read ? "font-medium" : "font-bold"}>{m.name}</p>
-                    {!m.is_read && <Badge variant="soft">New</Badge>}
+                    {!m.is_read && <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-label="Unread" role="img" />}
+                    <p className={`text-lg ${m.is_read ? "" : "font-semibold"}`}>{m.name}</p>
                   </div>
-                  <p className="truncate text-sm text-foreground/80">
+                  <p className="truncate">
                     {m.subject || "(no subject)"}
                   </p>
                   {open !== m.id && (
-                    <p className="mt-0.5 truncate text-xs text-muted-foreground">{m.message}</p>
+                    <p className="mt-0.5 truncate text-muted-foreground">{m.message}</p>
                   )}
                 </div>
-                <p className="shrink-0 text-xs text-muted-foreground">{fmt(m.created_at)}</p>
+                <p className="shrink-0 text-sm text-muted-foreground">{fmt(m.created_at)}</p>
               </button>
               {open === m.id && (
-                <div className="border-t bg-secondary/20 p-5">
-                  <p className="whitespace-pre-wrap text-sm">{m.message}</p>
-                  <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+                <div className="px-4 pb-6">
+                  <p className="max-w-2xl whitespace-pre-wrap break-words text-lg leading-snug">{m.message}</p>
+                  <div className="mt-6 flex flex-wrap items-center gap-2 text-sm">
                     <a
                       href={`mailto:${m.email}?subject=${encodeURIComponent(
                         "Re: " + (m.subject || "Your message to Gold & Glow")
                       )}`}
-                      className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-primary/90"
+                      className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 font-medium text-primary-foreground hover:bg-foreground"
                     >
                       <Mail className="h-4 w-4" /> Reply to {m.email}
                     </a>
                     <button
                       onClick={() => toggleRead(m, !m.is_read)}
-                      className="inline-flex items-center gap-2 rounded-full border px-4 py-2 font-medium hover:bg-accent"
+                      className="inline-flex items-center gap-2 rounded-full border border-foreground px-4 py-2 font-medium hover:bg-secondary"
                     >
                       <MailOpen className="h-4 w-4" /> Mark as {m.is_read ? "unread" : "read"}
                     </button>
                     <button
                       onClick={() => remove(m)}
-                      className="inline-flex items-center gap-2 rounded-full border px-4 py-2 font-medium text-destructive hover:bg-destructive/10"
+                      className="inline-flex items-center gap-2 rounded-full px-4 py-2 font-medium text-destructive hover:bg-destructive/10"
                     >
                       <Trash2 className="h-4 w-4" /> Delete
                     </button>

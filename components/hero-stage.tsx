@@ -1,49 +1,46 @@
 "use client";
 
 import * as React from "react";
-import { animate } from "animejs";
 import type { Product } from "@/lib/products";
-import { HeroCarousel } from "@/components/hero-carousel";
-import { BLOB_SHAPES, blobPath, shapeAt } from "@/lib/blob";
+import { DripEdge } from "@/components/drip-edge";
+import { HeroCaption, HeroLens } from "@/components/hero-carousel";
+import { tint } from "@/lib/utils";
 
 const SLIDE_MS = 6500;
-const MORPH_MS_PER_SHAPE = 6500;
-
-/** Soft colour wash for the hero background, built from a product's own accent colour ("H S% L%"). */
-const tintBg = (shade: string) =>
-  `radial-gradient(55% 70% at 78% 48%, hsl(${shade} / 0.30), transparent 72%), radial-gradient(42% 52% at 6% 14%, hsl(${shade} / 0.13), transparent 70%)`;
+const FIELD = 34;
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * The hero section, "Liquid Glow" style:
- *  - the product sits in a slowly morphing liquid drop;
- *  - when the product changes, its colour floods the hero from the drop outwards
- *    (a circular liquid wipe), so the whole page takes on that product's colour.
- * The headline/buttons (server-rendered) come in as `children`.
+ * The hero: the headline is split around a lens holding the product, with 3D liquid flowing
+ * round it (HeroLiquid, Three.js), on a flat field of that product's colour. When the product
+ * changes, its colour floods the field from the lens outwards, and the drips below follow.
+ * The text and buttons (server-rendered) come in as `children`.
  */
 export function HeroStage({
   products,
+  titleStart,
+  titleEnd,
   animated = true,
   children,
 }: {
   products: Product[];
-  /** false = no wipe and no morph (Admin → Settings → Homepage animations off). */
+  titleStart: string;
+  titleEnd: string;
+  /** false = no flood, and the liquid is a still image (Admin → Settings → Homepage animations off). */
   animated?: boolean;
   children: React.ReactNode;
 }) {
   const count = products.length;
-  const first = products[0]?.shade ?? "335 82% 46%";
-
   const [index, setIndex] = React.useState(0);
   const [paused, setPaused] = React.useState(false);
 
   const sectionRef = React.useRef<HTMLElement>(null);
   const baseRef = React.useRef<HTMLDivElement>(null);
   const wipeRef = React.useRef<HTMLDivElement>(null);
-  const ringRef = React.useRef<SVGPathElement>(null);
+  const lensRef = React.useRef<HTMLDivElement>(null);
   const shownIndex = React.useRef(0);
-  const wipeAnim = React.useRef<{ revert: () => unknown } | null>(null);
+  const wipeAnim = React.useRef<Animation | null>(null);
 
   /* ---- autoplay ---- */
   React.useEffect(() => {
@@ -52,109 +49,96 @@ export function HeroStage({
     return () => clearInterval(t);
   }, [count, paused]);
 
-  /* ---- liquid colour wipe when the product changes ---- */
+  /* ---- the colour floods out of the lens when the product changes ---- */
   React.useEffect(() => {
     if (shownIndex.current === index) return;
     shownIndex.current = index;
-    const shade = products[index]?.shade;
     const section = sectionRef.current;
     const base = baseRef.current;
     const wipe = wipeRef.current;
-    if (!shade || !section || !base || !wipe) return;
+    if (!section || !base || !wipe) return;
 
-    section.style.setProperty("--tint", shade); // halo colour (fades via CSS)
+    const color = tint(products[index].shade, FIELD);
+    section.style.setProperty("--tint", products[index].shade); // colour of the plain ring (fades via CSS)
     if (!animated || prefersReducedMotion()) {
-      base.style.background = tintBg(shade);
+      base.style.background = color;
       return;
     }
 
-    wipeAnim.current?.revert();
-    // The wipe grows out of the drop's centre.
+    // Changed again mid-flood: settle on the colour that was arriving.
+    if (wipeAnim.current?.playState === "running") base.style.background = wipe.style.background;
+    wipeAnim.current?.cancel();
     const s = section.getBoundingClientRect();
-    const r = (ringRef.current?.ownerSVGElement ?? section).getBoundingClientRect();
+    const r = (lensRef.current ?? section).getBoundingClientRect();
     const x = r.left - s.left + r.width / 2;
     const y = r.top - s.top + r.height / 2;
     const maxR = Math.hypot(Math.max(x, s.width - x), Math.max(y, s.height - y));
 
-    wipe.style.background = tintBg(shade);
-    const state = { r: 0 };
-    wipeAnim.current = animate(state, {
-      r: [0, maxR],
-      duration: 1100,
-      ease: "inOutQuart",
-      onUpdate: () => {
-        wipe.style.clipPath = `circle(${state.r}px at ${x}px ${y}px)`;
-      },
-      onComplete: () => {
-        base.style.background = tintBg(shade);
-        wipe.style.clipPath = "circle(0px at 50% 50%)";
-      },
-    });
-  }, [index, products, animated]);
-
-  /* ---- the halo slowly changes shape (≈30 fps is plenty for a slow drift) ---- */
-  React.useEffect(() => {
-    const ring = ringRef.current;
-    const section = sectionRef.current;
-    if (!ring || !section || !animated || prefersReducedMotion()) return;
-
-    const n = BLOB_SHAPES.length;
-    const state = { t: 0 };
-    let last = 0;
-    const morph = animate(state, {
-      t: [0, n],
-      duration: n * MORPH_MS_PER_SHAPE,
-      ease: "linear",
-      loop: true,
-      onUpdate: () => {
-        const now = performance.now();
-        if (now - last < 33) return;
-        last = now;
-        ring.setAttribute("d", blobPath(shapeAt(BLOB_SHAPES, state.t + 1.5)));
-      },
-    });
-    // Don't burn CPU while the hero is scrolled out of view.
-    const io = new IntersectionObserver(([entry]) => (entry.isIntersecting ? morph.play() : morph.pause()));
-    io.observe(section);
-    return () => {
-      io.disconnect();
-      morph.revert();
+    wipe.style.background = color;
+    const anim = wipe.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxR}px at ${x}px ${y}px)`] },
+      { duration: 1100, easing: "cubic-bezier(0.76, 0, 0.24, 1)" }
+    );
+    anim.onfinish = () => {
+      base.style.background = color; // the wipe itself goes back to being clipped away
     };
-  }, [animated]);
+    wipeAnim.current = anim;
+  }, [index, products, animated]);
 
   React.useEffect(
     () => () => {
-      wipeAnim.current?.revert();
+      wipeAnim.current?.cancel();
     },
     []
   );
 
-  return (
-    <section
-      ref={sectionRef}
-      className="relative overflow-hidden"
-      style={{ ["--tint" as string]: first }}
-    >
-      {/* Colour wash. `base` is the current colour, `wipe` floods over it on a change. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div ref={baseRef} className="absolute inset-0" style={{ background: tintBg(first) }} />
-        <div
-          ref={wipeRef}
-          className="absolute inset-0"
-          style={{ clipPath: "circle(0px at 50% 50%)" }}
-        />
-      </div>
+  if (count === 0) return null;
+  const pause = {
+    onMouseEnter: () => setPaused(true),
+    onMouseLeave: () => setPaused(false),
+    onFocusCapture: () => setPaused(true),
+    onBlurCapture: () => setPaused(false),
+  };
+  const title = "display text-[clamp(2.75rem,12.6vw,5rem)] lg:text-[clamp(4rem,7vw,6.5rem)]";
 
-      <div className="container relative grid items-center gap-10 py-14 lg:grid-cols-2 lg:py-20">
-        {children}
-        <HeroCarousel
-          products={products}
-          index={index}
-          onSelect={setIndex}
-          onPause={setPaused}
-          ringRef={ringRef}
+  return (
+    <>
+      <section
+        ref={sectionRef}
+        className="relative overflow-hidden"
+        style={{ ["--tint" as string]: products[0].shade }}
+      >
+        {/* The colour field. `base` is the current colour, `wipe` floods over it on a change. */}
+        <div aria-hidden className="pointer-events-none absolute inset-0">
+          <div ref={baseRef} className="absolute inset-0" style={{ background: tint(products[0].shade, FIELD) }} />
+          <div ref={wipeRef} className="absolute inset-0" style={{ clipPath: "circle(0px at 50% 50%)" }} />
+        </div>
+
+        <div className="container relative flex flex-col pb-10 pt-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:grid-rows-[1fr_auto] lg:gap-x-14 lg:pb-14 lg:pt-20">
+          <h1 className="contents">
+            <span className={`${title} lg:self-center`}>{titleStart} </span>
+            <span className={`${title} lg:col-start-3 lg:row-start-1 lg:self-center lg:text-right`}>{titleEnd}</span>
+          </h1>
+          <div className="mb-11 mt-12 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:my-6" {...pause}>
+            <HeroLens products={products} index={index} animated={animated} lensRef={lensRef} />
+          </div>
+          <div
+            className="lg:col-start-3 lg:row-start-2 lg:self-end"
+            role="region"
+            aria-label="Featured products"
+            {...pause}
+          >
+            <HeroCaption products={products} index={index} onSelect={setIndex} />
+          </div>
+          <div className="mt-5 lg:col-start-1 lg:row-start-2 lg:mt-0 lg:self-end">{children}</div>
+        </div>
+      </section>
+      <div className="relative h-[max(76px,8.34vw)]">
+        <DripEdge
+          className="transition-colors delay-500 duration-500"
+          style={{ color: tint(products[index].shade, FIELD) }}
         />
       </div>
-    </section>
+    </>
   );
 }

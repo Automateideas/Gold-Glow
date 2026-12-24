@@ -1,6 +1,4 @@
 import type { Metadata } from "next";
-import { Mail, Phone, MapPin, Clock } from "lucide-react";
-import { Card } from "@/components/ui/card";
 import { ContactForm } from "@/components/contact-form";
 import { getSettings } from "@/lib/site-data";
 import {
@@ -29,11 +27,11 @@ const faqs = [
   },
   {
     q: "Are the products on the marketplaces genuine?",
-    a: "Yes — always buy from our official Gold & Glow listings on Amazon, Flipkart and Meesho to be sure you're getting 100% authentic products.",
+    a: "Yes, when you buy from the official Gold & Glow listings on Amazon, Flipkart and Meesho.",
   },
   {
     q: "Are your products cruelty-free?",
-    a: "Absolutely. Every Gold & Glow product is cruelty-free, paraben-free and dermatologically tested.",
+    a: "Yes. Every Gold & Glow product is cruelty-free, paraben-free and dermatologically tested.",
   },
 ];
 
@@ -42,56 +40,51 @@ export default async function ContactPage() {
 
   return (
     <div className="container py-10 sm:py-14">
-      <div className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-[0.25em] text-primary">
-          We&apos;re here to help
-        </p>
-        <h1 className="mt-2 font-serif text-4xl font-bold tracking-tight sm:text-5xl">
-          Get in touch
-        </h1>
-        <p className="mt-3 text-muted-foreground">
-          Questions about products, orders or ingredients? Our care team would love
-          to hear from you.
-        </p>
-      </div>
+      <h1 className="display text-5xl sm:text-7xl xl:text-8xl">Talk to us</h1>
+      <p className="mt-5 max-w-xl text-lg text-muted-foreground">
+        Ask about a product, an ingredient or where to buy. For an order you have already placed, contact the
+        marketplace you bought from.
+      </p>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.2fr]">
-        {/* Info */}
-        <div className="space-y-4">
+      <div className="mt-14 grid gap-14 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
+        <dl className="space-y-7 text-lg">
           {[
-            { icon: Mail, label: "Email", value: s.email },
-            { icon: Phone, label: "Phone", value: s.phone },
-            { icon: MapPin, label: "Address", value: s.address },
-            { icon: Clock, label: "Hours", value: s.hours },
-          ].map((item) => (
-            <Card key={item.label} className="flex items-start gap-4 p-5">
-              <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10">
-                <item.icon className="h-5 w-5 text-primary" />
+            { label: "Email", value: s.email, href: `mailto:${s.email}` },
+            { label: "Phone", value: s.phone, href: `tel:${s.phone.replace(/[^\d+]/g, "")}` },
+            { label: "Address", value: s.address },
+            { label: "Hours", value: s.hours },
+          ]
+            .filter((item) => item.value)
+            .map((item) => (
+              <div key={item.label}>
+                <dt className="font-semibold">{item.label}</dt>
+                <dd className="mt-1 max-w-sm break-words text-muted-foreground">
+                  {item.href ? (
+                    <a href={item.href} className="underline-offset-4 hover:underline">
+                      {item.value}
+                    </a>
+                  ) : (
+                    item.value
+                  )}
+                </dd>
               </div>
-              <div>
-                <p className="text-sm font-semibold">{item.label}</p>
-                <p className="text-sm text-muted-foreground">{item.value}</p>
-              </div>
-            </Card>
-          ))}
-        </div>
-
-        {/* Form */}
+            ))}
+        </dl>
         <ContactForm />
       </div>
 
       {/* FAQ */}
-      <section className="mx-auto mt-16 max-w-3xl">
-        <h2 className="text-center font-serif text-2xl font-bold sm:text-3xl">
-          Frequently asked questions
+      <section className="mt-20 grid gap-8 lg:mt-28 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
+        <h2 className="display text-4xl sm:text-5xl">
+          Common questions
         </h2>
-        <Accordion type="single" collapsible className="mt-6">
+        <Accordion type="single" collapsible>
           {faqs.map((f, i) => (
             <AccordionItem key={i} value={`faq-${i}`}>
-              <AccordionTrigger className="text-left text-base">
+              <AccordionTrigger className="text-left text-lg">
                 {f.q}
               </AccordionTrigger>
-              <AccordionContent className="text-sm">{f.a}</AccordionContent>
+              <AccordionContent className="text-base">{f.a}</AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>

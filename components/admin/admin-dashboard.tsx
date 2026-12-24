@@ -8,20 +8,20 @@ import {
   Loader2,
   PackageOpen,
   DownloadCloud,
-  AlertTriangle,
   Copy,
-  Eye,
-  EyeOff,
+  ExternalLink,
   Search,
 } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import type { Product } from "@/lib/products";
 import { CATEGORIES } from "@/lib/products";
-import { formatINR } from "@/lib/utils";
+import { cn, formatINR, tint } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { AdminError, EmptyState } from "@/components/admin/admin-notice";
+import { IconButton, SELECT, SWITCH } from "@/components/admin/fields";
 import { AdminProductForm } from "@/components/admin/admin-product-form";
 import { AdminPageHeader } from "@/components/admin/admin-shell";
 import {
@@ -55,6 +55,8 @@ export function AdminDashboard({
     return !q || `${p.name} ${p.tagline} ${p.category}`.toLowerCase().includes(q);
   });
 
+  const hiddenCount = items.filter((p) => p.published === false).length;
+
   function openForm(p: Product | null) {
     setEditing(p);
     setFormOpen(true);
@@ -75,7 +77,7 @@ export function AdminDashboard({
     const res = await duplicateProductAction(p.id);
     setBusyId(null);
     if (!res.ok) return toast.error(res.error);
-    toast.success("Copy created (hidden) — edit it, then make it visible.");
+    toast.success("Copy added. It stays hidden until you switch it on.");
     router.refresh();
   }
 
@@ -85,7 +87,7 @@ export function AdminDashboard({
     const res = await setProductPublishedAction(p.id, next);
     setBusyId(null);
     if (!res.ok) return toast.error(res.error);
-    toast.success(next ? `${p.name} is now visible` : `${p.name} is now hidden`);
+    toast.success(next ? `${p.name} is now on the site` : `${p.name} is now hidden`);
     router.refresh();
   }
 
@@ -102,66 +104,44 @@ export function AdminDashboard({
     <>
       <AdminPageHeader
         title="Products"
-        description="Add, edit or hide the products shown on your site."
+        description="Switch a product off to hide it from the site without deleting it."
       >
         <Button disabled={!!loadError} onClick={() => openForm(null)}>
           <Plus className="h-4 w-4" /> Add product
         </Button>
       </AdminPageHeader>
 
-      {loadError && (
-        <div
-          role="alert"
-          className="mt-6 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
+      {loadError ? (
+        <AdminError
+          message={`${loadError} Your website keeps showing the built-in products until this is fixed.`}
+        />
+      ) : items.length === 0 ? (
+        <EmptyState
+          icon={PackageOpen}
+          title="No products yet"
+          text="Import the 13 built-in Gold & Glow products and edit them, or add your own."
         >
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          <div>
-            <p className="font-semibold">Database not ready</p>
-            <p className="mt-0.5">{loadError}</p>
-            <p className="mt-1 text-xs opacity-80">
-              Your storefront keeps showing the built-in products until this is fixed.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {loadError ? null : items.length === 0 ? (
-        <div className="mt-10 flex flex-col items-center gap-4 rounded-2xl border bg-card py-16 text-center">
-          <div className="grid h-16 w-16 place-items-center rounded-full bg-secondary">
-            <PackageOpen className="h-7 w-7 text-primary" />
-          </div>
-          <div>
-            <p className="font-semibold">No products yet</p>
-            <p className="mx-auto max-w-sm text-sm text-muted-foreground">
-              Import the 13 built-in Gold &amp; Glow products to get started, then edit
-              them — or add your own from scratch.
-            </p>
-          </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <Button onClick={seedStarter} disabled={seeding}>
-              {seeding ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <DownloadCloud className="h-4 w-4" />
-              )}
-              Import starter catalogue
+              {seeding ? <Loader2 className="h-4 w-4 animate-spin" /> : <DownloadCloud className="h-4 w-4" />}
+              Import 13 products
             </Button>
             <Button variant="outline" onClick={() => openForm(null)}>
-              Add manually
+              Add my own
             </Button>
           </div>
-        </div>
+        </EmptyState>
       ) : (
         <>
           {/* Filters */}
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
             <div className="relative min-w-[12rem] flex-1 sm:max-w-xs">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search products…"
-                className="h-10 pl-10"
+                placeholder="Search products"
+                className="rounded-full pl-10 text-base"
                 aria-label="Search products"
               />
             </div>
@@ -169,7 +149,7 @@ export function AdminDashboard({
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               aria-label="Filter by category"
-              className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+              className={SELECT}
             >
               <option value="all">All categories</option>
               {CATEGORIES.map((c) => (
@@ -178,98 +158,113 @@ export function AdminDashboard({
                 </option>
               ))}
             </select>
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value as typeof status)}
-              aria-label="Filter by visibility"
-              className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
-            >
-              <option value="all">All</option>
-              <option value="visible">Visible</option>
-              <option value="hidden">Hidden</option>
-            </select>
-            <p className="text-sm text-muted-foreground">
-              {visible.length} of {items.length}
-            </p>
+            <div role="group" aria-label="Filter by visibility" className="flex gap-1">
+              {(
+                [
+                  ["all", "All", items.length],
+                  ["visible", "On site", items.length - hiddenCount],
+                  ["hidden", "Hidden", hiddenCount],
+                ] as const
+              ).map(([id, label, n]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={status === id}
+                  onClick={() => setStatus(id)}
+                  className={cn(
+                    "h-11 rounded-full px-4 text-base font-medium transition-colors",
+                    status === id ? "bg-secondary text-primary" : "hover:bg-secondary/60"
+                  )}
+                >
+                  {label} {n}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="mt-4 overflow-hidden rounded-2xl border bg-card">
-            <table className="w-full text-sm">
-              <thead className="border-b bg-secondary/40 text-left text-xs uppercase tracking-wide text-muted-foreground">
-                <tr>
-                  <th className="px-4 py-3 font-semibold">Product</th>
-                  <th className="hidden px-4 py-3 font-semibold sm:table-cell">Category</th>
-                  <th className="px-4 py-3 font-semibold">Price</th>
-                  <th className="hidden px-4 py-3 font-semibold md:table-cell">Flags</th>
-                  <th className="px-4 py-3 text-right font-semibold">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.length === 0 && (
-                  <tr>
-                    <td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">
-                      No products match your search.
-                    </td>
-                  </tr>
-                )}
-                {visible.map((p) => {
-                  const hidden = p.published === false;
-                  const busy = busyId === p.id;
-                  return (
-                    <tr key={p.id} className={`border-b last:border-0 ${hidden ? "opacity-60" : ""}`}>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-3">
-                          <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg border bg-secondary/40">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={p.images[0]} alt="" className="h-full w-full object-contain p-0.5" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="truncate font-medium">{p.name}</p>
-                            <p className="truncate text-xs text-muted-foreground">{p.size}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="hidden px-4 py-3 text-muted-foreground sm:table-cell">{p.category}</td>
-                      <td className="px-4 py-3 font-medium">{formatINR(p.price)}</td>
-                      <td className="hidden px-4 py-3 md:table-cell">
-                        <div className="flex flex-wrap gap-1">
-                          {hidden && <Badge variant="outline">Hidden</Badge>}
-                          {p.bestSeller && <Badge variant="soft">Best</Badge>}
-                          {p.new && <Badge variant="gold">New</Badge>}
-                          {p.hero && <Badge variant="outline">Carousel</Badge>}
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex justify-end gap-1">
-                          {busy ? (
-                            <Loader2 className="my-1.5 h-5 w-5 animate-spin text-primary" />
-                          ) : (
-                            <>
-                              <IconBtn
-                                label={hidden ? `Show ${p.name} on site` : `Hide ${p.name} from site`}
-                                onClick={() => onToggleVisible(p)}
-                              >
-                                {hidden ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                              </IconBtn>
-                              <IconBtn label={`Duplicate ${p.name}`} onClick={() => onDuplicate(p)}>
-                                <Copy className="h-4 w-4" />
-                              </IconBtn>
-                              <IconBtn label={`Edit ${p.name}`} onClick={() => openForm(p)}>
-                                <Pencil className="h-4 w-4" />
-                              </IconBtn>
-                              <IconBtn label={`Delete ${p.name}`} danger onClick={() => onDelete(p)}>
-                                <Trash2 className="h-4 w-4" />
-                              </IconBtn>
-                            </>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          {visible.length === 0 && (
+            <p className="mt-10 text-lg text-muted-foreground">No products match. Try another word or filter.</p>
+          )}
+          <ul className="mt-5 divide-y">
+            {visible.map((p) => {
+              const hidden = p.published === false;
+              const busy = busyId === p.id;
+              const places = [p.hero && "Home hero", p.bestSeller && "Bestseller", p.new && "New"].filter(Boolean);
+              return (
+                <li key={p.id} className="flex flex-wrap items-center gap-x-5 gap-y-2 py-4">
+                  <button
+                    type="button"
+                    onClick={() => openForm(p)}
+                    className="group flex min-w-0 flex-1 basis-64 items-center gap-4 rounded-3xl text-left"
+                    aria-label={`Edit ${p.name}`}
+                  >
+                    <span
+                      className={cn("relative aspect-[1/1.35] w-14 shrink-0 overflow-hidden rounded-full", hidden && "grayscale")}
+                      style={{ background: tint(p.shade, 26) }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={p.images[0]}
+                        alt=""
+                        loading="lazy"
+                        className="h-full w-full object-contain p-1.5 mix-blend-multiply"
+                      />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-lg font-medium leading-tight underline-offset-4 group-hover:underline">
+                        {p.name}
+                      </span>
+                      <span className="mt-1 block text-muted-foreground">
+                        {p.category}, {p.size}
+                      </span>
+                    </span>
+                  </button>
+                  <span className="hidden w-40 text-muted-foreground xl:block">{places.join(", ")}</span>
+                  <span className="w-28 text-lg">
+                    <span className="font-medium">{formatINR(p.price)}</span>
+                    {!!p.compareAt && p.compareAt > p.price && (
+                      <s className="ml-2 text-base text-muted-foreground">{formatINR(p.compareAt)}</s>
+                    )}
+                  </span>
+                  <label className="flex w-28 cursor-pointer items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      checked={!hidden}
+                      disabled={busy}
+                      onChange={() => onToggleVisible(p)}
+                      className={SWITCH}
+                      aria-label={`Show ${p.name} on the site`}
+                    />
+                    <span aria-hidden>{hidden ? "Hidden" : "On site"}</span>
+                  </label>
+                  <span className="flex items-center">
+                    <Button variant="outline" size="sm" onClick={() => openForm(p)} aria-label={`Edit ${p.name}`}>
+                      <Pencil className="h-4 w-4" /> Edit
+                    </Button>
+                    <Link
+                      href={`/product/${p.slug}`}
+                      target="_blank"
+                      title="View on site"
+                      aria-label={`View ${p.name} on site`}
+                      className={cn(
+                        "ml-1 grid h-10 w-10 place-items-center rounded-full hover:bg-secondary",
+                        hidden && "invisible"
+                      )}
+                    >
+                      <ExternalLink className="h-[1.1rem] w-[1.1rem]" />
+                    </Link>
+                    <IconButton label={`Duplicate ${p.name}`} disabled={busy} onClick={() => onDuplicate(p)}>
+                      <Copy />
+                    </IconButton>
+                    <IconButton label={`Delete ${p.name}`} danger disabled={busy} onClick={() => onDelete(p)}>
+                      <Trash2 />
+                    </IconButton>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </>
       )}
 
@@ -284,31 +279,5 @@ export function AdminDashboard({
         />
       )}
     </>
-  );
-}
-
-function IconBtn({
-  label,
-  danger,
-  onClick,
-  children,
-}: {
-  label: string;
-  danger?: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={label}
-      aria-label={label}
-      className={`grid h-8 w-8 place-items-center rounded-lg border transition-colors ${
-        danger ? "text-destructive hover:bg-destructive/10" : "hover:bg-accent"
-      }`}
-    >
-      {children}
-    </button>
   );
 }

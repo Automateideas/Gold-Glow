@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { CategoryShelf } from "@/components/category-shelf";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -9,20 +10,21 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="container flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
-      <p className="font-serif text-7xl font-bold gold-text">404</p>
-      <h1 className="mt-4 font-serif text-2xl font-bold">Page not found</h1>
-      <p className="mt-2 max-w-sm text-muted-foreground">
-        The page you&apos;re looking for has drifted away. Let&apos;s get you back to
-        the glow.
+    <div className="container py-14 lg:py-20">
+      <h1 className="display text-5xl sm:text-7xl">This page doesn&apos;t exist</h1>
+      <p className="mt-5 max-w-lg text-lg text-muted-foreground">
+        The link may be old, or the address has a typo. Pick a category below or see everything we make.
       </p>
-      <div className="mt-8 flex gap-3">
-        <Button asChild>
-          <Link href="/">Back home</Link>
+      <div className="mt-7 flex flex-wrap gap-3">
+        <Button size="lg" asChild>
+          <Link href="/shop">Shop all products</Link>
         </Button>
-        <Button variant="outline" asChild>
-          <Link href="/shop">Shop products</Link>
+        <Button size="lg" variant="outline" asChild>
+          <Link href="/">Go to home</Link>
         </Button>
+      </div>
+      <div className="mt-16">
+        <CategoryShelf />
       </div>
     </div>
   );

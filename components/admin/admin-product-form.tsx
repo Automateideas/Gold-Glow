@@ -1,15 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, Upload, X, ImagePlus } from "lucide-react";
+import { Loader2, X, ImagePlus } from "lucide-react";
 import { toast } from "sonner";
 import { CATEGORIES, MARKETPLACES, type Product } from "@/lib/products";
 import { saveProductAction } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Field, Toggle, uploadImage } from "@/components/admin/fields";
+import { EditPanel } from "@/components/admin/edit-panel";
+import { Field, SELECT, Toggle, uploadImage } from "@/components/admin/fields";
 import { Textarea } from "@/components/ui/textarea";
+import { ProductCard } from "@/components/product-card";
+import { hexToShade, shadeToHex } from "@/lib/shade";
 
 function slugify(s: string) {
   return s
@@ -17,6 +19,17 @@ function slugify(s: string) {
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
+}
+
+/** A titled group of fields. */
+function Group({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section>
+      <h3 className="text-xl font-medium tracking-tight">{title}</h3>
+      {hint && <p className="mt-1 text-muted-foreground">{hint}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
 }
 
 type FormState = {
@@ -71,7 +84,7 @@ function initialState(p: Product | null): FormState {
     amazon: p?.links?.amazon ?? "",
     flipkart: p?.links?.flipkart ?? "",
     meesho: p?.links?.meesho ?? "",
-    sortOrder: "0",
+    sortOrder: String(p?.sortOrder ?? 0),
   };
 }
 
@@ -86,6 +99,7 @@ export function AdminProductForm({
 }) {
   const [f, setF] = React.useState<FormState>(() => initialState(initial));
   const [images, setImages] = React.useState<string[]>(initial?.images ?? []);
+  const [start] = React.useState(() => JSON.stringify([f, images]));
   const [uploading, setUploading] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
 
@@ -108,7 +122,7 @@ export function AdminProductForm({
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (images.length === 0) {
-      toast.error("Add at least one product image.");
+      toast.error("Add at least one photo.");
       return;
     }
     setSaving(true);
@@ -154,175 +168,218 @@ export function AdminProductForm({
     onSaved();
   }
 
+  const preview: Product = {
+    id: "preview",
+    slug: "preview",
+    name: f.name || "Product name",
+    tagline: f.tagline,
+    category: f.category as Product["category"],
+    price: parseInt(f.price || "0", 10) || 0,
+    compareAt: parseInt(f.compareAt || "0", 10) || undefined,
+    size: f.size,
+    rating: 0,
+    reviews: 0,
+    images: images.length ? images : ["/products/logo-wordmark.jpg"],
+    shade: f.shade,
+    short: f.short,
+    description: "",
+    keyIngredients: [],
+    benefits: [],
+    howToUse: "",
+    skinType: "",
+  };
+
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-foreground/40 p-4 backdrop-blur-sm">
-      <form
-        onSubmit={onSubmit}
-        className="my-6 w-full max-w-2xl rounded-2xl border bg-card p-6 shadow-xl"
-      >
-        <div className="flex items-center justify-between">
-          <h2 className="font-serif text-xl font-bold">
-            {initial ? "Edit product" : "Add product"}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md p-1.5 text-muted-foreground hover:bg-accent"
-            aria-label="Close"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
+    <EditPanel
+      title={initial ? "Edit product" : "Add product"}
+      dirty={JSON.stringify([f, images]) !== start}
+      onClose={onClose}
+      className="sm:max-w-2xl lg:max-w-5xl"
+    >
+      <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-12 pt-1">
+          <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_16rem]">
+            <div className="grid min-w-0 gap-12">
+              <Group title="Photos" hint="The first photo is the main one. With two or more, the card becomes a carousel.">
+                <div className="flex flex-wrap gap-4">
+                  {images.map((url, i) => (
+                    <div key={url} className="w-20 text-center">
+                      <div className="relative">
+                        <div className="aspect-[1/1.35] overflow-hidden rounded-full bg-secondary">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={url} alt={`Photo ${i + 1}`} className="h-full w-full object-contain p-1.5 mix-blend-multiply" />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setImages((prev) => prev.filter((u) => u !== url))}
+                          className="absolute -right-1 -top-1 grid h-7 w-7 place-items-center rounded-full bg-foreground text-white hover:bg-destructive"
+                          aria-label={`Remove photo ${i + 1}`}
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      {i === 0 ? (
+                        <span className="mt-2 block text-sm">Main</span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setImages((prev) => [url, ...prev.filter((u) => u !== url)])}
+                          className="mt-2 text-sm font-medium underline underline-offset-4"
+                        >
+                          Make main
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  <label className="grid aspect-[1/1.35] w-20 cursor-pointer place-items-center self-start rounded-full border border-dashed border-foreground transition-colors focus-within:ring-2 focus-within:ring-ring hover:bg-secondary">
+                    {uploading ? <Loader2 className="h-5 w-5 animate-spin" /> : <ImagePlus className="h-5 w-5" />}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="sr-only"
+                      aria-label="Add photos"
+                      onChange={handleUpload}
+                      disabled={uploading}
+                    />
+                  </label>
+                </div>
+              </Group>
 
-        {/* Images */}
-        <div className="mt-5">
-          <Label>Product images</Label>
-          <div className="mt-2 flex flex-wrap gap-3">
-            {images.map((url) => (
-              <div key={url} className="relative h-20 w-20 overflow-hidden rounded-xl border bg-secondary/40">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={url} alt="" className="h-full w-full object-contain p-1" />
-                <button
-                  type="button"
-                  onClick={() => setImages((prev) => prev.filter((u) => u !== url))}
-                  className="absolute right-0.5 top-0.5 grid h-5 w-5 place-items-center rounded-full bg-foreground/80 text-background"
-                  aria-label="Remove image"
-                >
-                  <X className="h-3 w-3" />
-                </button>
+              <Group title="Name and price">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Field label="Name" required className="sm:col-span-2">
+                    <Input value={f.name} onChange={(e) => set("name", e.target.value)} required />
+                  </Field>
+                  <Field label="Price (₹)" required>
+                    <Input type="number" min="0" value={f.price} onChange={(e) => set("price", e.target.value)} required />
+                  </Field>
+                  <Field label="MRP (₹)" hint="shown struck through">
+                    <Input type="number" min="0" value={f.compareAt} onChange={(e) => set("compareAt", e.target.value)} />
+                  </Field>
+                  <Field label="Size">
+                    <Input value={f.size} onChange={(e) => set("size", e.target.value)} placeholder="100 ml" />
+                  </Field>
+                  <Field label="Category">
+                    <select value={f.category} onChange={(e) => set("category", e.target.value)} className={SELECT}>
+                      {CATEGORIES.map((c) => (
+                        <option key={c.name} value={c.name}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label="Colour" hint="fills its card and page" className="sm:col-span-2">
+                    <div className="flex items-center gap-3">
+                      <input
+                        type="color"
+                        value={shadeToHex(f.shade)}
+                        onChange={(e) => set("shade", hexToShade(e.target.value))}
+                        aria-label="Pick a colour"
+                        className="h-11 w-16 shrink-0 cursor-pointer rounded-xl border border-input bg-background p-1"
+                      />
+                      <span className="text-muted-foreground">Pick the main colour of the pack.</span>
+                    </div>
+                  </Field>
+                </div>
+              </Group>
+
+              <Group title="Where it shows">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Toggle label="On the site" checked={f.published} onChange={(v) => set("published", v)} />
+                  <Toggle label="In the home page hero" checked={f.inHero} onChange={(v) => set("inHero", v)} />
+                  <Toggle label="Bestseller" checked={f.bestSeller} onChange={(v) => set("bestSeller", v)} />
+                  <Toggle label="New" checked={f.isNew} onChange={(v) => set("isNew", v)} />
+                  <Field label="Position in the shop" hint="lower comes first">
+                    <Input
+                      type="number"
+                      value={f.sortOrder}
+                      onChange={(e) => set("sortOrder", e.target.value)}
+                      className="w-28"
+                    />
+                  </Field>
+                </div>
+              </Group>
+
+              <Group title="About the product">
+                <div className="grid gap-5">
+                  <Field label="Short description" hint="one or two sentences">
+                    <Textarea value={f.short} onChange={(e) => set("short", e.target.value)} rows={2} />
+                  </Field>
+                  <Field label="Full description">
+                    <Textarea value={f.description} onChange={(e) => set("description", e.target.value)} rows={5} />
+                  </Field>
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <Field label="Key ingredients" hint="one per line">
+                      <Textarea value={f.keyIngredients} onChange={(e) => set("keyIngredients", e.target.value)} rows={4} />
+                    </Field>
+                    <Field label="What it does" hint="one per line">
+                      <Textarea value={f.benefits} onChange={(e) => set("benefits", e.target.value)} rows={4} />
+                    </Field>
+                  </div>
+                  <Field label="How to use it">
+                    <Textarea value={f.howToUse} onChange={(e) => set("howToUse", e.target.value)} rows={2} />
+                  </Field>
+                  <Field label="Who it suits">
+                    <Input value={f.skinType} onChange={(e) => set("skinType", e.target.value)} placeholder="All skin types" />
+                  </Field>
+                  <Field label="Tagline">
+                    <Input value={f.tagline} onChange={(e) => set("tagline", e.target.value)} />
+                  </Field>
+                </div>
+              </Group>
+
+              <Group title="Buy links" hint="Leave one empty and its button searches that shop for the product.">
+                <div className="grid gap-3">
+                  {MARKETPLACES.map((m) => (
+                    <div key={m.id} className="flex items-center gap-3">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={m.logo} alt="" className="h-7 w-7 shrink-0 object-contain" />
+                      <Input
+                        value={f[m.id as "amazon" | "flipkart" | "meesho"]}
+                        onChange={(e) => set(m.id as "amazon" | "flipkart" | "meesho", e.target.value)}
+                        placeholder={`${m.name} product link`}
+                        aria-label={`${m.name} product link`}
+                      />
+                    </div>
+                  ))}
+                </div>
+              </Group>
+
+              <Group title="Rating and web address">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <Field label="Rating" hint="0 to 5, use the real one">
+                    <Input type="number" step="0.1" min="0" max="5" value={f.rating} onChange={(e) => set("rating", e.target.value)} />
+                  </Field>
+                  <Field label="Number of reviews">
+                    <Input type="number" min="0" value={f.reviews} onChange={(e) => set("reviews", e.target.value)} />
+                  </Field>
+                  <Field label="Web address" hint="after /product/" className="sm:col-span-2">
+                    <Input value={f.slug} onChange={(e) => set("slug", e.target.value)} placeholder={slugify(f.name)} />
+                  </Field>
+                </div>
+              </Group>
+            </div>
+
+            <aside className="hidden lg:block">
+              <div className="sticky top-0" inert>
+                <p className="mb-3 text-muted-foreground">On the site</p>
+                <ProductCard product={preview} />
               </div>
-            ))}
-            <label className="grid h-20 w-20 cursor-pointer place-items-center rounded-xl border border-dashed text-muted-foreground transition-colors hover:border-primary hover:text-primary">
-              {uploading ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
-                <ImagePlus className="h-5 w-5" />
-              )}
-              <input
-                type="file"
-                accept="image/*"
-                multiple
-                className="hidden"
-                onChange={handleUpload}
-                disabled={uploading}
-              />
-            </label>
-          </div>
-          <p className="mt-1.5 text-xs text-muted-foreground">
-            First image is the main thumbnail. Big photos are resized automatically.
-          </p>
-        </div>
-
-        {/* Core fields */}
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <Field label="Name" required>
-            <Input value={f.name} onChange={(e) => set("name", e.target.value)} required />
-          </Field>
-          <Field label="Slug (URL)" hint="auto from name if empty">
-            <Input
-              value={f.slug}
-              onChange={(e) => set("slug", e.target.value)}
-              placeholder={slugify(f.name)}
-            />
-          </Field>
-          <Field label="Tagline">
-            <Input value={f.tagline} onChange={(e) => set("tagline", e.target.value)} />
-          </Field>
-          <Field label="Category">
-            <select
-              value={f.category}
-              onChange={(e) => set("category", e.target.value)}
-              className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {CATEGORIES.map((c) => (
-                <option key={c.name} value={c.name}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Price (₹)" required>
-            <Input type="number" value={f.price} onChange={(e) => set("price", e.target.value)} required />
-          </Field>
-          <Field label="Compare-at / MRP (₹)" hint="optional, shows as struck-through">
-            <Input type="number" value={f.compareAt} onChange={(e) => set("compareAt", e.target.value)} />
-          </Field>
-          <Field label="Size">
-            <Input value={f.size} onChange={(e) => set("size", e.target.value)} placeholder="100 ml" />
-          </Field>
-          <Field label="Rating (0–5)">
-            <Input type="number" step="0.1" min="0" max="5" value={f.rating} onChange={(e) => set("rating", e.target.value)} />
-          </Field>
-          <Field label="Reviews count">
-            <Input type="number" value={f.reviews} onChange={(e) => set("reviews", e.target.value)} />
-          </Field>
-          <Field label="Accent colour (HSL)" hint="e.g. 335 82% 46%">
-            <Input value={f.shade} onChange={(e) => set("shade", e.target.value)} />
-          </Field>
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-5">
-          <Toggle label="Bestseller" checked={f.bestSeller} onChange={(v) => set("bestSeller", v)} />
-          <Toggle label="New" checked={f.isNew} onChange={(v) => set("isNew", v)} />
-          <Toggle label="Visible on site" checked={f.published} onChange={(v) => set("published", v)} />
-          <Toggle label="Home carousel" checked={f.inHero} onChange={(v) => set("inHero", v)} />
-          <Field label="Sort order" hint="lower = earlier">
-            <Input type="number" value={f.sortOrder} onChange={(e) => set("sortOrder", e.target.value)} className="w-24" />
-          </Field>
-        </div>
-
-        {/* Text content */}
-        <div className="mt-5 grid gap-4">
-          <Field label="Short description (card + hero line)">
-            <Textarea value={f.short} onChange={(e) => set("short", e.target.value)} rows={2} />
-          </Field>
-          <Field label="Full description">
-            <Textarea value={f.description} onChange={(e) => set("description", e.target.value)} rows={4} />
-          </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Key ingredients" hint="one per line">
-              <Textarea value={f.keyIngredients} onChange={(e) => set("keyIngredients", e.target.value)} rows={4} />
-            </Field>
-            <Field label="Benefits" hint="one per line">
-              <Textarea value={f.benefits} onChange={(e) => set("benefits", e.target.value)} rows={4} />
-            </Field>
-          </div>
-          <Field label="How to use">
-            <Textarea value={f.howToUse} onChange={(e) => set("howToUse", e.target.value)} rows={2} />
-          </Field>
-          <Field label="Suitable for">
-            <Input value={f.skinType} onChange={(e) => set("skinType", e.target.value)} placeholder="All skin types" />
-          </Field>
-        </div>
-
-        {/* Marketplace links */}
-        <div className="mt-5">
-          <Label>Marketplace links (optional — search fallback used if blank)</Label>
-          <div className="mt-2 grid gap-3">
-            {MARKETPLACES.map((m) => (
-              <div key={m.id} className="flex items-center gap-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={m.logo} alt={m.name} className="h-6 w-6 shrink-0 object-contain" />
-                <Input
-                  value={f[m.id as "amazon" | "flipkart" | "meesho"]}
-                  onChange={(e) => set(m.id as "amazon" | "flipkart" | "meesho", e.target.value)}
-                  placeholder={`${m.name} product URL`}
-                />
-              </div>
-            ))}
+            </aside>
           </div>
         </div>
 
-        <div className="mt-6 flex justify-end gap-3">
+        <div className="flex justify-end gap-3 border-t px-6 py-4">
           <Button type="button" variant="outline" onClick={onClose}>
             Cancel
           </Button>
           <Button type="submit" disabled={saving || uploading}>
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+            {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             {initial ? "Save changes" : "Add product"}
           </Button>
         </div>
       </form>
-    </div>
+    </EditPanel>
   );
 }

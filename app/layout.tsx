@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
-import { Poppins, Playfair_Display } from "next/font/google";
+import { Jost } from "next/font/google";
 import "./globals.css";
 import { SiteChrome } from "@/components/site-chrome";
 import { PwaRegister } from "@/components/pwa-register";
@@ -8,22 +8,15 @@ import { Toaster } from "sonner";
 import { getSettings } from "@/lib/site-data";
 import { SITE_URL } from "@/lib/site-url";
 
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+// Jost is a Futura, like the tagline printed on the packs. One family for the whole site.
+const jost = Jost({
+  subsets: ["latin", "latin-ext"], // latin-ext carries the rupee sign
   variable: "--font-sans",
   display: "swap",
 });
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-serif",
-  display: "swap",
-});
-
 export const viewport: Viewport = {
-  themeColor: "#d61570",
+  themeColor: "#e6005c",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover", // lets env(safe-area-inset-*) work for the bottom tab bar
@@ -81,7 +74,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${poppins.variable} ${playfair.variable}`}
+      className={jost.variable}
       suppressHydrationWarning
     >
       <head>
@@ -94,25 +87,10 @@ export default async function RootLayout({
               "window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__ggInstall=e})",
           }}
         />
-        {/* Marks the page as "motion-enabled" before first paint so animated elements never flash.
-            Only when the home-page animations switch is on (Admin → Settings). Skipped for
-            reduced-motion users; removed after 4s if the animation code never started.
-            A real inline script on purpose: next/script's beforeInteractive only runs after
-            hydration starts, which is too late to prevent the flash. */}
-        {settings.homeMotion && (
-          <script
-            nonce={nonce}
-            dangerouslySetInnerHTML={{
-              __html:
-                "(function(){try{var d=document.documentElement;if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;d.classList.add('motion');setTimeout(function(){if(!d.dataset.motionReady)d.classList.remove('motion')},4000)}catch(e){}})()",
-            }}
-          />
-        )}
       </head>
       <body
         className="min-h-screen font-sans"
         suppressHydrationWarning
-        data-temp-mail-org="0"
       >
         <SiteChrome settings={settings}>{children}</SiteChrome>
         <PwaRegister />

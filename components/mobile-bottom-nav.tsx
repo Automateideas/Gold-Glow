@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * App-style tab bar for phones (hidden from the `lg` breakpoint up, where the top
- * header already has everything). Home · Shop · Categories · Contact · Search.
+ * header already has everything). Home, Shop, Categories, Contact, Search.
  * It slides away while you scroll down and returns when you scroll up.
  */
 export function MobileBottomNav() {
@@ -96,7 +96,7 @@ export function MobileBottomNav() {
     <Link
       href={href}
       onClick={() => setSheetOpen(false)}
-      className="flex items-center justify-center gap-2 rounded-full border px-4 py-2.5 text-sm font-medium active:bg-accent"
+      className="flex items-center justify-center gap-2 rounded-full border border-foreground px-4 py-2.5 text-sm font-medium active:bg-accent"
     >
       <Icon className="h-4 w-4" /> {label}
     </Link>
@@ -107,7 +107,7 @@ export function MobileBottomNav() {
       <nav
         aria-label="Main"
         className={cn(
-          "fixed inset-x-0 bottom-0 z-40 border-t bg-background/90 shadow-[0_-6px_24px_-12px_rgba(0,0,0,0.18)] backdrop-blur transition-transform duration-300 lg:hidden",
+          "fixed inset-x-0 bottom-0 z-40 border-t bg-background transition-transform duration-300 lg:hidden",
           barHidden ? "translate-y-full" : "translate-y-0"
         )}
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
@@ -149,14 +149,14 @@ export function MobileBottomNav() {
                 key={c.name}
                 href={categoryHref(c.name)}
                 onClick={() => setSheetOpen(false)}
-                className="flex items-center gap-2.5 rounded-2xl border bg-card p-2.5 transition-colors active:bg-accent"
+                className="flex items-center gap-3 rounded-full py-1 active:bg-accent"
               >
-                <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-secondary/50">
-                  <Image src={c.image} alt="" fill sizes="48px" className="object-contain p-1" />
+                <span className="relative h-[4.25rem] w-[3.15rem] shrink-0 overflow-hidden rounded-full bg-secondary">
+                  <Image src={c.image} alt="" fill sizes="48px" className="object-contain p-1.5 mix-blend-multiply" />
                 </span>
                 <span className="min-w-0">
-                  <span className="line-clamp-2 text-sm font-semibold leading-tight">{c.name}</span>
-                  <span className="mt-0.5 block truncate text-[0.68rem] leading-tight text-muted-foreground">{c.blurb}</span>
+                  <span className="line-clamp-2 text-base font-medium leading-tight">{c.name}</span>
+                  <span className="mt-0.5 block truncate text-xs leading-tight text-muted-foreground">{c.blurb}</span>
                 </span>
               </Link>
             ))}

@@ -47,7 +47,7 @@ export async function submitContactAction(formData: FormData): Promise<FormResul
   }
 }
 
-/** Footer "Join the Glow Club" form → saved in the database (Admin → Subscribers). */
+/** Footer newsletter form → saved in the database (Admin → Subscribers). */
 export async function subscribeAction(formData: FormData): Promise<FormResult> {
   if (clean(formData.get("website"), 100)) return { ok: true, message: "You're in!" };
 
@@ -59,7 +59,7 @@ export async function subscribeAction(formData: FormData): Promise<FormResult> {
   if (!dbConfigured()) return { ok: false, error: "Sign-ups are unavailable right now." };
   try {
     await getDb().insert(ggSubscribers).values({ email }).onConflictDoNothing();
-    return { ok: true, message: "You're on the list — welcome to the Glow Club!" };
+    return { ok: true, message: "You're on the list. We will email you when something launches." };
   } catch (e) {
     console.error("[subscribe]", friendlyDbError(e));
     return { ok: false, error: "Couldn't sign you up. Please try again." };

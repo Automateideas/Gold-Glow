@@ -10,14 +10,14 @@ import {
   Pencil,
   Plus,
   Trash2,
-  X,
 } from "lucide-react";
 import type { AdminReview } from "@/lib/site-data";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Field, Toggle } from "@/components/admin/fields";
+import { EditPanel } from "@/components/admin/edit-panel";
+import { StarRating } from "@/components/star-rating";
+import { Field, IconButton, SELECT, Toggle } from "@/components/admin/fields";
 import { AdminPageHeader } from "@/components/admin/admin-shell";
 import { AdminError, EmptyState } from "@/components/admin/admin-notice";
 import {
@@ -58,7 +58,7 @@ export function AdminReviews({
     <>
       <AdminPageHeader
         title="Reviews"
-        description="Shown in the Glow stories section of the homepage. Use real customer words."
+        description="Shown on the homepage. Only add words from real customers."
       >
         <Button disabled={!!loadError} onClick={() => setEditing("new")}>
           <Plus className="h-4 w-4" /> Add review
@@ -88,43 +88,33 @@ export function AdminReviews({
           </div>
         </EmptyState>
       ) : (
-        <div className="mt-6 grid gap-3">
+        <div className="mt-8 max-w-4xl divide-y">
           {reviews.map((r) => (
             <div
               key={r.id}
-              className={`flex flex-wrap items-start justify-between gap-4 rounded-2xl border bg-card p-5 ${
-                r.published ? "" : "opacity-60"
-              }`}
+              className="flex items-start gap-4 py-6"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-semibold">{r.name}</p>
-                  {r.city && <span className="text-xs text-muted-foreground">{r.city}</span>}
-                  <span className="text-xs text-primary">{"★".repeat(r.rating)}</span>
-                  {!r.published && <Badge variant="outline">Hidden</Badge>}
+                  <p className="text-lg font-semibold">{r.name}</p>
+                  {r.city && <span className="text-muted-foreground">{r.city}</span>}
+                  <StarRating rating={r.rating} />
+                  {!r.published && <span className="text-sm text-muted-foreground">Hidden from site</span>}
                 </div>
-                <p className="mt-1.5 text-sm text-foreground/90">&ldquo;{r.text}&rdquo;</p>
+                <p className="mt-2 max-w-2xl text-lg leading-snug">{r.text}</p>
                 {r.product && (
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Verified buyer of {r.product}
+                  <p className="mt-2 text-muted-foreground">
+                    About {r.product}
                   </p>
                 )}
               </div>
               <div className="flex gap-1">
-                <button
-                  onClick={() => setEditing(r)}
-                  className="grid h-8 w-8 place-items-center rounded-lg border hover:bg-accent"
-                  aria-label={`Edit review by ${r.name}`}
-                >
-                  <Pencil className="h-4 w-4" />
-                </button>
-                <button
-                  onClick={() => onDelete(r)}
-                  className="grid h-8 w-8 place-items-center rounded-lg border text-destructive hover:bg-destructive/10"
-                  aria-label={`Delete review by ${r.name}`}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+                <IconButton label={`Edit review by ${r.name}`} onClick={() => setEditing(r)}>
+                  <Pencil />
+                </IconButton>
+                <IconButton label={`Delete review by ${r.name}`} danger onClick={() => onDelete(r)}>
+                  <Trash2 />
+                </IconButton>
               </div>
             </div>
           ))}
@@ -163,6 +153,7 @@ function ReviewForm({
     sort_order: String(initial?.sort_order ?? 0),
     published: initial?.published ?? true,
   });
+  const [start] = React.useState(() => JSON.stringify(f));
   const [saving, setSaving] = React.useState(false);
   const set = <K extends keyof typeof f>(k: K, v: (typeof f)[K]) =>
     setF((p) => ({ ...p, [k]: v }));
@@ -181,25 +172,10 @@ function ReviewForm({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-foreground/40 p-4 backdrop-blur-sm">
-      <form
-        onSubmit={submit}
-        className="my-6 w-full max-w-lg rounded-2xl border bg-card p-6 shadow-xl"
-      >
-        <div className="flex items-center justify-between">
-          <h2 className="font-serif text-xl font-bold">
-            {initial ? "Edit review" : "Add review"}
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-md p-1.5 text-muted-foreground hover:bg-accent"
-            aria-label="Close"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+    <EditPanel title={initial ? "Edit review" : "Add review"} dirty={JSON.stringify(f) !== start} onClose={onClose}>
+      <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col">
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-8">
+        <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Customer name" required>
             <Input
               value={f.name}
@@ -226,7 +202,7 @@ function ReviewForm({
             <select
               value={f.rating}
               onChange={(e) => set("rating", e.target.value)}
-              className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm"
+              className={SELECT}
             >
               {[5, 4, 3, 2, 1].map((n) => (
                 <option key={n} value={n}>
@@ -251,14 +227,15 @@ function ReviewForm({
             />
           </Field>
         </div>
-        <div className="mt-4">
+        <div className="mt-6">
           <Toggle
             label="Show on website"
             checked={f.published}
             onChange={(v) => set("published", v)}
           />
         </div>
-        <div className="mt-6 flex justify-end gap-3">
+        </div>
+        <div className="flex justify-end gap-3 border-t px-6 py-4">
           <Button type="button" variant="outline" onClick={onClose}>
             Cancel
           </Button>
@@ -268,6 +245,6 @@ function ReviewForm({
           </Button>
         </div>
       </form>
-    </div>
+    </EditPanel>
   );
 }

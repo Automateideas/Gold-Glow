@@ -11,20 +11,18 @@ export type SiteSettings = {
   announcement: string;
 
   // Homepage hero
-  heroBadge: string;
-  heroLine1: string;
-  heroGold: string;
-  heroAccent: string;
+  heroLine1: string; // left of the product
+  heroGold: string; // right of the product, first word(s)
+  heroAccent: string; // right of the product, the rest
   heroDescription: string;
   showRating: boolean;
-  /** Liquid Glow animations on the home page. Off = a calm, static page. */
+  /** Moving liquid in the home hero. Off = a still image of it. */
   homeMotion: boolean;
   ratingScore: string;
   ratingText: string;
 
   // Featured banner on the homepage (below bestsellers)
   bannerEnabled: boolean;
-  bannerBadge: string;
   bannerTitle: string;
   bannerText: string;
   bannerFeatures: string[];
@@ -52,9 +50,8 @@ export type SiteSettings = {
 export const DEFAULT_SETTINGS: SiteSettings = {
   announcementEnabled: true,
   announcement:
-    "✨ Now available on **Amazon · Flipkart · Meesho** — shop from your favourite app",
+    "Buy on **Amazon, Flipkart and Meesho**",
 
-  heroBadge: "New season glow drop",
   heroLine1: "Precised care,",
   heroGold: "poetic",
   heroAccent: "glow.",
@@ -66,10 +63,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   ratingText: "from 2,300+ happy customers",
 
   bannerEnabled: true,
-  bannerBadge: "Icy-touch collection",
   bannerTitle: "Stay fresh, all day long",
   bannerText:
-    "Our Blossom talc range cools on contact and keeps you feeling confident — with rose, fresh floral and long-lasting deo freshness.",
+    "Our Blossom talc range cools on contact and keeps you dry. Choose rose, fresh floral or long-lasting deo.",
   bannerFeatures: ["Icy cooling", "All-day dry", "Floral scent"],
   bannerButtonLabel: "Shop talc range",
   bannerButtonLink: "/shop/talc-powder",
@@ -78,7 +74,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   email: BRAND.supportEmail,
   phone: BRAND.phone,
   address: BRAND.address,
-  hours: "Mon–Sat · 10am – 7pm IST",
+  hours: "Monday to Saturday, 10am to 7pm IST",
 
   instagram: "",
   facebook: "",

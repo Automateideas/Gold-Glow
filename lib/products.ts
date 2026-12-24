@@ -24,6 +24,8 @@ export type Product = {
   hero?: boolean;
   /** false = hidden from the storefront (draft). Defaults to true. */
   published?: boolean;
+  /** Position in the shop: lower comes first. */
+  sortOrder?: number;
   /** ISO date of the last edit (from the database). */
   updatedAt?: string;
   new?: boolean;

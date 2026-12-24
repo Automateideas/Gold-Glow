@@ -1,6 +1,5 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
 import { MARKETPLACES, buyUrl, type Product } from "@/lib/products";
 import { cn } from "@/lib/utils";
 import type { Marketplace } from "@/lib/products";
@@ -19,7 +18,7 @@ function track(product: Product, marketplace: Marketplace) {
   }
 }
 
-/** Full-width "Buy on <marketplace>" buttons — used on the product page. */
+/** "Buy on <marketplace>" buttons — used on the product page. */
 export function MarketplaceButtons({
   product,
   className,
@@ -28,7 +27,7 @@ export function MarketplaceButtons({
   className?: string;
 }) {
   return (
-    <div className={cn("grid gap-2.5", className)}>
+    <div className={cn("flex flex-wrap gap-3", className)}>
       {MARKETPLACES.map((m) => (
         <a
           key={m.id}
@@ -36,33 +35,26 @@ export function MarketplaceButtons({
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => track(product, m.id)}
-          className="group flex items-center justify-between rounded-xl border bg-card px-4 py-3 shadow-sm transition-all hover:-translate-y-0.5 hover:border-foreground/20 hover:shadow-md"
+          className="flex h-14 items-center gap-3 rounded-full border border-foreground bg-white pl-4 pr-6 text-lg font-medium text-foreground transition-colors hover:bg-foreground hover:text-background"
         >
-          <span className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-lg border bg-white p-1.5">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={m.logo}
-                alt={`${m.name} logo`}
-                width={28}
-                height={28}
-                loading="lazy"
-                decoding="async"
-                className="h-full w-full object-contain"
-              />
-            </span>
-            <span className="text-sm">
-              Buy on <span className="font-semibold">{m.name}</span>
-            </span>
-          </span>
-          <ExternalLink className="h-4 w-4 text-muted-foreground transition-colors group-hover:text-foreground" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={m.logo}
+            alt=""
+            width={28}
+            height={28}
+            loading="lazy"
+            decoding="async"
+            className="h-9 w-9 rounded-full bg-white object-contain p-1"
+          />
+          Buy on {m.name}
         </a>
       ))}
     </div>
   );
 }
 
-/** Compact marketplace logo links — used on product cards. */
+/** The three shops side by side, each in its own equal-width button. Used on product cards. */
 export function MarketplaceChips({
   product,
   className,
@@ -71,7 +63,7 @@ export function MarketplaceChips({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-center gap-1.5", className)}>
+    <div className={cn("grid grid-cols-3 gap-1.5 sm:gap-2", className)}>
       {MARKETPLACES.map((m) => (
         <a
           key={m.id}
@@ -81,7 +73,7 @@ export function MarketplaceChips({
           onClick={() => track(product, m.id)}
           title={`Buy on ${m.name}`}
           aria-label={`Buy ${product.name} on ${m.name}`}
-          className="grid h-8 w-8 place-items-center rounded-md border bg-white p-1 shadow-sm transition-transform hover:scale-110"
+          className="grid h-11 place-items-center rounded-full border border-transparent bg-white transition-colors hover:border-foreground"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -91,7 +83,7 @@ export function MarketplaceChips({
             height={24}
             loading="lazy"
             decoding="async"
-            className="h-full w-full object-contain"
+            className="h-6 w-6 object-contain"
           />
         </a>
       ))}
