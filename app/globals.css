@@ -2,6 +2,13 @@
 @import "tw-animate-css";
 @config "../tailwind.config.ts";
 
+/* How far the hero's liquid has poured round the lens (see gel-pour). Registered so it can animate. */
+@property --pour {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 194deg;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -163,7 +170,18 @@
   /* The hero's drawn liquid ring, while the 3D one gets ready (components/hero-liquid.tsx). */
   .gel-sway {
     will-change: transform;
-    animation: gel-sway 3.6s ease-in-out infinite;
+    animation:
+      gel-pour 1.5s cubic-bezier(0.45, 0, 0.35, 1),
+      gel-sway 3.6s 1.2s ease-in-out infinite;
+    mask-image:
+      conic-gradient(#000 calc(var(--pour) - 12deg), transparent var(--pour)),
+      conic-gradient(transparent calc(360deg - var(--pour)), #000 calc(372deg - var(--pour)));
+  }
+  /* Its "loader": two streams pour from the top and meet at the bottom, which covers the second
+     the 3D needs. One mask layer per stream; at rest (--pour's initial value) they cover the whole ring. */
+  @keyframes gel-pour {
+    from { --pour: 12deg; }
+    to { --pour: 194deg; }
   }
   .gel-sway.opacity-0 {
     animation-play-state: paused;
