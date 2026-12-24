@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { type Product } from "@/lib/products";
-import { cn, formatINR, tint } from "@/lib/utils";
+import { cn, formatINR } from "@/lib/utils";
 import { CardPhotos } from "@/components/card-photos";
 import { KeepHyphens } from "@/components/keep-hyphens";
 import { MarketplaceChips } from "@/components/marketplace-buttons";
 
 /**
- * A product on a block of its own colour, with its photos in the capsule and the three shops
+ * A product on a block of glass in its own colour, with its photos in the capsule and the three shops
  * along the bottom.
  * `eager`: for products visible without scrolling (the first row of a grid). Their image
  * can be the page's Largest Contentful Paint, so it must not be lazy-loaded.
@@ -27,10 +27,10 @@ export function ProductCard({
   return (
     <div
       className={cn(
-        "flex h-full min-w-0 flex-col rounded-[1.75rem] p-3 pt-5 text-center sm:rounded-[2.25rem] sm:p-5 sm:pt-7",
+        "glass-card relative flex h-full min-w-0 flex-col rounded-[1.75rem] p-3 pt-5 text-center sm:rounded-[2.25rem] sm:p-5 sm:pt-7",
         wide && "lg:flex-row lg:gap-8 lg:p-7 lg:text-left"
       )}
-      style={{ background: tint(product.shade, 24) }}
+      style={{ ["--tint" as string]: product.shade }}
     >
       {/* The name below is the link for keyboards and screen readers */}
       <Link

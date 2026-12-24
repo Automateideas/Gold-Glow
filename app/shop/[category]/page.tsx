@@ -79,8 +79,8 @@ export default async function CategoryPage({ params }: Params) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).split("<").join("\\u003c") }}
       />
 
-      <header style={{ background: tint(items[0]?.shade ?? "336 100% 45%", 34) }}>
-        <div className="container pb-12 pt-6 lg:pb-16">
+      <header className="under-header" style={{ background: tint(items[0]?.shade ?? "336 100% 45%", 34) }}>
+        <div className="container pb-12 pt-4 lg:pb-16">
           <Breadcrumb
             items={[
               { label: "Home", href: "/" },

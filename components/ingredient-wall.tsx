@@ -21,7 +21,7 @@ export function IngredientWall({ products, id }: { products: Product[]; id?: str
   const rows = [0, 1].map((n) => blocks.filter((f) => f.row === n)).filter((row) => row.length > 0);
 
   return (
-    <div id={id} className="scroll-mt-20">
+    <div id={id} className="scroll-mt-24">
       {rows.map((row) => (
         // Blocks start from zero width and share what is left after padding, so the page margin
         // added at both ends never eats into the first or last block's own space.
@@ -45,7 +45,7 @@ export function IngredientWall({ products, id }: { products: Product[]; id?: str
             {f.items.map((p) => (
               <li key={p.id} className="w-full max-w-44">
                 <Link href={`/product/${p.slug}`} className="group block rounded-[2.5rem]">
-                  <span className="relative block aspect-[1/1.35] overflow-hidden rounded-full bg-white">
+                  <span className="glass-lens relative block aspect-[1/1.35] overflow-hidden rounded-full bg-white/65">
                     <ProductPhoto src={p.images[0]} alt="" sizes="180px" />
                   </span>
                   <span className="mt-3 block text-balance text-center text-base font-medium leading-tight lg:min-h-[2lh] underline-offset-4 group-hover:underline">

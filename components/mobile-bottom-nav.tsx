@@ -10,6 +10,7 @@ import { CATEGORIES } from "@/lib/products";
 import { categoryHref } from "@/lib/categories";
 import { ROUTES } from "@/lib/nav";
 import { SEARCH_PROXY_ID, SHOP_SEARCH_HREF, SHOP_SEARCH_ID } from "@/lib/shop-search";
+import { Glass } from "@/components/glass";
 import { cn } from "@/lib/utils";
 
 /**
@@ -72,9 +73,9 @@ export function MobileBottomNav() {
     router.push(SHOP_SEARCH_HREF);
   }
 
-  const tabClass = "relative flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[0.68rem] font-medium transition-colors";
-  const idleClass = "text-muted-foreground";
-  const activeClass = "text-primary";
+  const tabClass = "relative isolate flex flex-1 flex-col items-center justify-center gap-0.5 py-2 text-[0.68rem] font-medium transition-colors";
+  const idleClass = "text-foreground";
+  const activeClass = "text-foreground";
 
   // "Shop" covers the product pages too, since they are reached from the shop.
   const shopActive = pathname === ROUTES.shop || pathname.startsWith("/product/");
@@ -107,12 +108,12 @@ export function MobileBottomNav() {
       <nav
         aria-label="Main"
         className={cn(
-          "fixed inset-x-0 bottom-0 z-40 border-t bg-background transition-transform duration-300 lg:hidden",
+          "fixed inset-x-3 bottom-0 z-40 transition-transform duration-300 lg:hidden",
           barHidden ? "translate-y-full" : "translate-y-0"
         )}
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+        style={{ paddingBottom: "calc(0.6rem + env(safe-area-inset-bottom))" }}
       >
-        <div className="mx-auto flex max-w-lg items-stretch">
+        <Glass className="relative mx-auto flex max-w-lg items-stretch rounded-full p-1.5">
           {tabLink(ROUTES.home, "Home", Home, pathname === ROUTES.home)}
           {tabLink(ROUTES.shop, "Shop", Store, shopActive)}
 
@@ -134,7 +135,7 @@ export function MobileBottomNav() {
             <Search className="h-5 w-5" aria-hidden />
             Search
           </button>
-        </div>
+        </Glass>
       </nav>
 
       {/* Categories sheet */}
@@ -171,14 +172,14 @@ export function MobileBottomNav() {
   );
 }
 
-/** Small pill on the top edge of the active tab. */
+/** A brighter drop of glass under the active tab. */
 function ActiveIndicator({ active }: { active: boolean }) {
   return (
     <span
       aria-hidden
       className={cn(
-        "absolute left-1/2 top-0 h-0.5 -translate-x-1/2 rounded-full bg-primary transition-all duration-300",
-        active ? "w-8 opacity-100" : "w-0 opacity-0"
+        "absolute inset-0 -z-10 glass-drop rounded-full transition-opacity duration-300",
+        active ? "opacity-100" : "opacity-0"
       )}
     />
   );

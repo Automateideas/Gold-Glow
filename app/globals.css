@@ -97,6 +97,103 @@
     -webkit-mask: url("/icons/wordmark.png") center / contain no-repeat;
     mask: url("/icons/wordmark.png") center / contain no-repeat;
   }
+  /* Liquid glass: see components/glass.tsx. Text on it is always the dark ink colour. */
+  .glass {
+    /* Where the light falls. On desktop it follows the mouse. */
+    --light-x: 22%;
+    --light-y: 0%;
+    background:
+      radial-gradient(11rem 5rem at var(--light-x) var(--light-y), hsl(0 0% 100% / 0.6), transparent),
+      /* a domed surface: bright above, clear in the middle, shaded towards the bottom */
+      linear-gradient(hsl(0 0% 100% / 0.4), hsl(0 0% 100% / 0) 48%, hsl(331 61% 12% / 0.07)),
+      hsl(0 0% 100% / 0.5);
+    backdrop-filter: blur(14px) saturate(1.7);
+    box-shadow:
+      /* thickness: light entering at the top, shade gathering inside the bottom edge */
+      inset 0 5px 7px -3px hsl(0 0% 100% / 0.95),
+      inset 0 -9px 12px -8px hsl(331 61% 12% / 0.32),
+      inset 0 -2px 2px -1px hsl(0 0% 100% / 0.75),
+      /* lifted off the page: a tight contact shadow and a wide soft one */
+      0 0 0 1px hsl(331 61% 12% / 0.06),
+      0 3px 5px -2px hsl(331 61% 12% / 0.2),
+      0 20px 34px -16px hsl(331 61% 12% / 0.5);
+  }
+  /* The polished edge, brightest where the light is. */
+  .glass::before,
+  .glass-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 2px;
+    background:
+      radial-gradient(13rem 6rem at var(--light-x) var(--light-y), hsl(0 0% 100%), transparent),
+      linear-gradient(165deg, hsl(0 0% 100% / 0.9), hsl(0 0% 100% / 0.1) 40% 65%, hsl(0 0% 100% / 0.65));
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+  /* A raised drop on the glass: the active tab. */
+  .glass-drop {
+    background-color: hsl(0 0% 100% / 0.72);
+    background-image: linear-gradient(hsl(0 0% 100% / 0.85), hsl(0 0% 100% / 0) 60%);
+    box-shadow:
+      inset 0 2px 3px hsl(0 0% 100%),
+      inset 0 -5px 7px -5px hsl(331 61% 12% / 0.3),
+      0 3px 7px -2px hsl(331 61% 12% / 0.28);
+  }
+  /* Glass standing still on the page needs no (slow) backdrop blur: it is lit and shaded instead.
+     A block of coloured glass, throwing its own colour on the page below. Set --tint ("H S% L%"). */
+  .glass-card {
+    --light-x: 18%;
+    --light-y: 0%;
+    background:
+      radial-gradient(70% 38% at 18% 0%, hsl(0 0% 100% / 0.75), transparent),
+      linear-gradient(170deg, hsl(0 0% 100% / 0.35), hsl(0 0% 100% / 0) 45%, hsl(var(--tint) / 0.16)),
+      color-mix(in oklab, hsl(var(--tint)) 27%, white);
+    box-shadow:
+      inset 0 8px 12px -6px hsl(0 0% 100% / 0.95),
+      inset 0 -16px 22px -14px hsl(var(--tint) / 0.6),
+      inset 0 -2px 2px -1px hsl(0 0% 100% / 0.8),
+      0 0 0 1px hsl(var(--tint) / 0.16),
+      0 4px 6px -3px hsl(331 61% 12% / 0.16),
+      0 26px 34px -22px hsl(var(--tint) / 0.75);
+  }
+  /* A lens over a photo capsule: shine along the top, shade gathering at the bottom. */
+  .glass-lens::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    background: linear-gradient(155deg, hsl(0 0% 100% / 0.5), hsl(0 0% 100% / 0) 26%);
+    box-shadow:
+      inset 0 0 0 1.5px hsl(0 0% 100% / 0.75),
+      inset 0 9px 14px -6px hsl(0 0% 100% / 0.95),
+      inset 0 -16px 22px -14px hsl(331 61% 12% / 0.42),
+      inset 0 -3px 3px -1px hsl(0 0% 100% / 0.6);
+    pointer-events: none;
+  }
+  /* Solid buttons as a bead of coloured glass: goes on top of any background colour. */
+  .glass-bead {
+    background-image: linear-gradient(hsl(0 0% 100% / 0.26), hsl(0 0% 100% / 0) 42%);
+    box-shadow:
+      inset 0 2px 2px -1px hsl(0 0% 100% / 0.75),
+      inset 0 -7px 9px -6px hsl(331 61% 12% / 0.45),
+      0 8px 14px -8px hsl(331 61% 12% / 0.55);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background: hsl(var(--background));
+      backdrop-filter: none;
+    }
+  }
+  /* A coloured section at the top of a page: its colour runs up behind the floating header. */
+  .under-header {
+    margin-top: calc(-1 * var(--header-room));
+    padding-top: var(--header-room);
+  }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
@@ -110,9 +207,11 @@
 /* ---- Fixed UI that must clear the phone tab bar (shown below the `lg` breakpoint) ---- */
 :root {
   --gg-toast-bottom: 1.5rem;
+  /* Space the floating header takes at the top of a page. */
+  --header-room: 5.25rem;
 }
 .install-popup {
-  bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  bottom: calc(5.5rem + env(safe-area-inset-bottom));
   transition: bottom 0.3s;
 }
 /* The tab bar slides away while scrolling down (it sets data-nav-hidden on <html>). */
@@ -121,7 +220,7 @@ html[data-nav-hidden] .install-popup {
 }
 @media (max-width: 1023.98px) {
   :root {
-    --gg-toast-bottom: calc(5rem + env(safe-area-inset-bottom));
+    --gg-toast-bottom: calc(5.75rem + env(safe-area-inset-bottom));
   }
 }
 @media (min-width: 1024px) {

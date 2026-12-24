@@ -105,7 +105,7 @@ export function HeroStage({
     <>
       <section
         ref={sectionRef}
-        className="relative overflow-hidden"
+        className="under-header relative overflow-hidden"
         style={{ ["--tint" as string]: products[0].shade }}
       >
         {/* The colour field. `base` is the current colour, `wipe` floods over it on a change. */}
@@ -114,7 +114,7 @@ export function HeroStage({
           <div ref={wipeRef} className="absolute inset-0" style={{ clipPath: "circle(0px at 50% 50%)" }} />
         </div>
 
-        <div className="container relative flex flex-col pb-10 pt-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:grid-rows-[1fr_auto] lg:gap-x-14 lg:pb-14 lg:pt-20">
+        <div className="container relative flex flex-col pb-10 pt-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:grid-rows-[1fr_auto] lg:gap-x-14 lg:pb-14 lg:pt-12">
           <h1 className="contents">
             <span className={`${title} lg:self-center`}>{titleStart} </span>
             <span className={`${title} lg:col-start-3 lg:row-start-1 lg:self-center lg:text-right`}>{titleEnd}</span>

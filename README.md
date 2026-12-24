@@ -22,7 +22,9 @@ Built with **Next.js 16 (App Router, Turbopack)**, **React 19**, **TypeScript**,
 - **About** and **Contact** pages (with FAQ + working demo form).
 - Look taken from the packs: the printed wordmark (`public/icons/wordmark.png`), one font (Jost), brand pink on
   white, and flat fields of each product's accent colour (`tint()` in `lib/utils.ts`). Every photo sits in the
-  hero's capsule shape (`components/product-photo.tsx`).
+  hero's capsule shape (`components/product-photo.tsx`). Things that float over the page (header, phone tab bar,
+  install popup) are liquid glass (`components/glass.tsx`); cards, photo capsules and buttons use the still, blur-free
+  versions (`.glass-card`, `.glass-lens`, `.glass-drop`, `.glass-bead` in `app/globals.css`).
 
 ## 🔗 Adding your marketplace links
 

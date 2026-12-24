@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Glass } from "@/components/glass";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { BoldText } from "@/components/bold-text";
@@ -21,15 +22,7 @@ import {
 
 export function SiteHeader({ settings }: { settings: SiteSettings }) {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = React.useState(false);
   const [mobileOpen, setMobileOpen] = React.useState(false);
-
-  React.useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   return (
     <>
@@ -44,13 +37,10 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
         </div>
       )}
 
-      <header
-        className={cn(
-          "sticky top-0 z-40 w-full border-b bg-background transition-colors",
-          scrolled ? "border-border" : "border-transparent"
-        )}
-      >
-        <div className="container flex h-16 items-center justify-between gap-4">
+      {/* Floats over the page: it takes no space itself (see --header-room in globals.css) */}
+      <header className="sticky top-0 z-40 h-0">
+        <div className="container pt-2.5">
+        <Glass refract className="relative flex h-16 items-center justify-between gap-4 rounded-full pl-2 pr-3 lg:pl-7 lg:pr-4">
           <div className="flex items-center gap-2">
             {/* Mobile menu */}
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
@@ -85,7 +75,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
               </SheetContent>
             </Sheet>
 
-            <Logo />
+            <Logo className="text-foreground" />
           </div>
 
           {/* Desktop nav */}
@@ -100,7 +90,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "py-2 text-base font-medium decoration-2 underline-offset-8 hover:underline",
-                    active && "text-primary underline"
+                    active && "underline"
                   )}
                 >
                   {item.label}
@@ -117,6 +107,7 @@ export function SiteHeader({ settings }: { settings: SiteSettings }) {
               </Link>
             </Button>
           </div>
+        </Glass>
         </div>
       </header>
     </>

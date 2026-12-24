@@ -55,7 +55,7 @@ export default async function AboutPage() {
             <Link href="/shop">Shop all products</Link>
           </Button>
         </div>
-        <div className="relative mx-auto aspect-[1/1.35] w-full max-w-md overflow-hidden rounded-full bg-secondary">
+        <div className="glass-lens relative mx-auto aspect-[1/1.35] w-full max-w-md overflow-hidden rounded-full bg-secondary">
           <Image
             src="/products/talc-trio-banner.jpg"
             alt="The three Gold & Glow Blossom talcs"

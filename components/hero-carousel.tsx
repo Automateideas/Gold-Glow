@@ -67,7 +67,7 @@ export function HeroCaption({
   const current = products[index];
   const go = (to: number) => onSelect((to + count) % count);
   const arrow =
-    "grid h-11 w-11 shrink-0 place-items-center rounded-full border border-foreground transition-colors hover:bg-foreground hover:text-background";
+    "grid h-11 w-11 shrink-0 place-items-center glass-drop rounded-full transition-colors hover:bg-foreground hover:bg-none hover:text-background";
 
   return (
     <div className="flex items-center justify-between gap-4 lg:flex-col lg:items-end lg:text-right">

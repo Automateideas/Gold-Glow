@@ -115,7 +115,7 @@ export default async function HomePage() {
       {settings.bannerEnabled && (
         <section className="container grid items-center gap-10 py-20 lg:grid-cols-2 lg:gap-20 lg:py-28">
           {settings.bannerImage && (
-            <div className="relative mx-auto aspect-[1/1.35] w-full max-w-md overflow-hidden rounded-full bg-secondary">
+            <div className="glass-lens relative mx-auto aspect-[1/1.35] w-full max-w-md overflow-hidden rounded-full bg-secondary">
               <Image
                 src={settings.bannerImage}
                 alt=""
@@ -153,7 +153,7 @@ export default async function HomePage() {
       </section>
 
       {reviews.length > 0 && (
-        <section className="container scroll-mt-20 pb-20 lg:pb-28" id="reviews">
+        <section className="container scroll-mt-24 pb-20 lg:pb-28" id="reviews">
           <SectionHeading title="In their words" />
           <div className="mt-12 grid gap-12 md:grid-cols-3 lg:gap-16">
             {reviews.map((r) => (

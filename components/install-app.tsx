@@ -3,6 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { Download, X } from "lucide-react";
+import { Glass } from "@/components/glass";
 import { Button } from "@/components/ui/button";
 import { INSTALL_HELP_IOS, useInstall } from "@/lib/use-install";
 import { cn } from "@/lib/utils";
@@ -23,7 +24,7 @@ export function InstallApp({ variant = "footer" }: { variant?: "footer" | "heade
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border font-medium transition-colors hover:bg-primary hover:text-primary-foreground",
         variant === "header"
-          ? "h-9 border-primary/40 bg-background px-3 text-sm text-primary"
+          ? "glass-bead h-10 border-transparent bg-primary px-4 text-sm text-white hover:bg-foreground"
           : "bg-background px-3 py-1.5 text-foreground"
       )}
     >
@@ -81,16 +82,16 @@ export function InstallPrompt() {
   };
 
   return (
-    <div
+    <Glass
       role="dialog"
       aria-label="Install the Gold & Glow app"
-      className="install-popup fixed inset-x-3 z-50 animate-in fade-in slide-in-from-bottom-4 rounded-2xl border bg-background p-4 shadow-xl duration-300 sm:inset-x-auto sm:left-6 sm:w-[22rem]"
+      className="install-popup fixed inset-x-3 z-50 animate-in fade-in slide-in-from-bottom-4 rounded-[1.75rem] p-4 duration-300 sm:inset-x-auto sm:left-6 sm:w-[22rem]"
     >
       <button
         type="button"
         onClick={close}
         aria-label="Close"
-        className="absolute right-2 top-2 rounded-full p-1.5 text-muted-foreground hover:bg-accent"
+        className="absolute right-2 top-2 rounded-full p-1.5 hover:bg-white/70"
       >
         <X className="h-4 w-4" />
       </button>
@@ -104,7 +105,7 @@ export function InstallPrompt() {
         />
         <div className="min-w-0">
           <p className="font-serif text-base font-semibold leading-tight">Install Gold &amp; Glow</p>
-          <p className="mt-1 text-xs leading-snug text-muted-foreground">
+          <p className="mt-1 text-sm leading-snug">
             {canPrompt
               ? "Add the app to your home screen: opens faster and works even with a weak connection."
               : INSTALL_HELP_IOS}
@@ -128,6 +129,6 @@ export function InstallPrompt() {
           </Button>
         )}
       </div>
-    </div>
+    </Glass>
   );
 }

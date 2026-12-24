@@ -35,7 +35,7 @@ export function MarketplaceButtons({
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => track(product, m.id)}
-          className="flex h-14 items-center gap-3 rounded-full border border-foreground bg-white pl-4 pr-6 text-lg font-medium text-foreground transition-colors hover:bg-foreground hover:text-background"
+          className="flex h-14 items-center gap-3 glass-drop rounded-full pl-4 pr-6 text-lg font-medium text-foreground transition-colors hover:bg-foreground hover:bg-none hover:text-background"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -73,7 +73,7 @@ export function MarketplaceChips({
           onClick={() => track(product, m.id)}
           title={`Buy on ${m.name}`}
           aria-label={`Buy ${product.name} on ${m.name}`}
-          className="grid h-11 place-items-center rounded-full border border-transparent bg-white transition-colors hover:border-foreground"
+          className="grid h-11 place-items-center glass-drop rounded-full transition-colors hover:bg-white"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img

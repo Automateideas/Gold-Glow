@@ -15,7 +15,7 @@ export function CategoryShelf({ exclude }: { exclude?: Category }) {
           <li key={c.name} className="w-36 shrink-0 snap-start sm:w-44 lg:w-auto lg:min-w-0 lg:flex-1">
             <Link href={categoryHref(c.name)} className="group block rounded-[3rem] text-center">
               <span
-                className="relative block aspect-[1/1.35] overflow-hidden rounded-full"
+                className="glass-lens relative block aspect-[1/1.35] overflow-hidden rounded-full"
                 style={{ background: tint(shade, 26) }}
               >
                 <ProductPhoto src={c.image} alt="" sizes="200px" />

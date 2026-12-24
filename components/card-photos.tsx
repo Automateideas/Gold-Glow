@@ -32,7 +32,7 @@ export function CardPhotos({ images, eager, offset }: { images: string[]; eager:
 
   return (
     <span className="block">
-      <span className="relative block aspect-[1/1.35] overflow-hidden rounded-full bg-white">
+      <span className="glass-lens relative block aspect-[1/1.35] overflow-hidden rounded-full bg-white/65">
         <span
           ref={trackRef}
           tabIndex={-1}

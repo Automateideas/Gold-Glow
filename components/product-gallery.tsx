@@ -43,7 +43,7 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
                 aria-label={`View photo ${i + 1} of ${count}`}
                 aria-pressed={active === i}
                 className={cn(
-                  "relative aspect-[1/1.35] w-14 shrink-0 overflow-hidden rounded-full border-2 bg-white sm:w-16",
+                  "relative aspect-[1/1.35] w-14 shrink-0 overflow-hidden rounded-full border-2 bg-white/65 sm:w-16",
                   active === i ? "border-foreground" : "border-transparent hover:border-foreground/40"
                 )}
               >
@@ -55,13 +55,13 @@ export function ProductGallery({ images, name }: { images: string[]; name: strin
             type="button"
             onClick={() => setChoice(!playing)}
             aria-label={playing ? "Stop changing photos" : "Change photos automatically"}
-            className="grid h-11 w-11 place-items-center rounded-full hover:bg-white/60"
+            className="grid h-11 w-11 place-items-center glass-drop rounded-full"
           >
             {playing ? <Pause className="h-4 w-4 fill-current" /> : <Play className="h-4 w-4 fill-current" />}
           </button>
         </div>
       )}
-      <div className="relative aspect-[1/1.35] w-full max-w-[17rem] overflow-hidden rounded-full bg-white sm:max-w-sm lg:max-w-[26rem]">
+      <div className="glass-lens relative aspect-[1/1.35] w-full max-w-[17rem] overflow-hidden rounded-full bg-white/65 sm:max-w-sm lg:max-w-[26rem]">
         <div
           ref={trackRef}
           className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"

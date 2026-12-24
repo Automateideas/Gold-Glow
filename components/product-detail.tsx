@@ -17,8 +17,8 @@ export function ProductDetail({ product }: { product: Product }) {
   return (
     <>
       {/* The product on a field of its own colour */}
-      <section style={{ background: tint(product.shade, 34) }}>
-        <div className="container pb-14 pt-6 lg:pb-20">
+      <section className="under-header" style={{ background: tint(product.shade, 34) }}>
+        <div className="container pb-14 pt-4 lg:pb-20">
           <Breadcrumb
             items={[
               { label: "Home", href: "/" },
