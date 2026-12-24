@@ -13,6 +13,11 @@ export const LENS_HALF_HEIGHT = 1.35;
 export const VIEW_HALF = { x: 1.8, y: 2.0 };
 
 const DROPS = 7;
+/** The ring is already there on the first frame (it takes over from the drawn one); only the beads grow in. */
+const INTRO_FROM = 0.9;
+const INTRO_SECONDS = 1.2;
+/** How long a new product colour takes to run down the ring. */
+const WAVE_SECONDS = 0.8;
 /** Resolution steps, highest first. We step down when the GPU can't keep up. */
 const QUALITY = [1.5, 1, 0.7, 0.5];
 
@@ -59,7 +64,7 @@ const fragmentShader = /* glsl */ `
     d += 0.010 * sin(7.0 * p.x + uTime) * sin(6.0 * p.y - uTime * 1.2) * sin(6.0 * p.z + 1.0);
 
     float gold = 0.0;
-    for (int i = 0; i < ${DROPS}; i++) {
+    for (int i = uZero; i < ${DROPS}; i++) {
       vec4 b = uDrops[i];
       if (b.w < 0.004) continue;
       float e = length(p - b.xyz) - b.w;
@@ -199,6 +204,8 @@ function parseShade(shade: string): THREE.Color {
 }
 
 const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+/** Starts with the new colour already at the top edge and moves fastest at first, so it answers a tap at once. */
+const waveAt = (x: number) => 0.14 + 0.86 * (1 - (1 - x) * (1 - x));
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 
 export type LiquidScene = {
@@ -228,12 +235,11 @@ export function createLiquidScene(
   canvas.style.cssText = "display:block;width:100%;height:100%";
   host.appendChild(canvas);
 
-  const studio = renderStudio(renderer);
   const drops = Array.from({ length: DROPS }, () => new THREE.Vector4());
   const start = parseShade(opts.shade);
   const uniforms = {
     uTime: { value: 4 },
-    uIntro: { value: opts.still ? 1 : 0 },
+    uIntro: { value: opts.still ? 1 : INTRO_FROM },
     uWave: { value: 1 },
     uZero: { value: 0 },
     uPixel: { value: 0.01 },
@@ -243,7 +249,7 @@ export function createLiquidScene(
     uDrops: { value: drops },
     // Three gold beads, two of gel, the drip, and the one that follows the pointer.
     uGold: { value: [1, 0, 1, 0, 1, 0, 1] },
-    uEnv: { value: studio.texture },
+    uEnv: { value: null as THREE.Texture | null },
   };
   const material = new THREE.ShaderMaterial({
     vertexShader,
@@ -259,6 +265,12 @@ export function createLiquidScene(
   const scene = new THREE.Scene();
   scene.add(quad);
   const camera = new THREE.Camera();
+
+  // The slow part (about 2 s on some GPUs). It runs in the background, so ask for it first and
+  // photograph the studio meanwhile.
+  const compiled = renderer.compileAsync(scene, camera);
+  const studio = renderStudio(renderer);
+  uniforms.uEnv.value = studio.texture;
 
   /* ---- pointer: a gold bead that pulls the gel towards it ---- */
   const pointer = { x: 0, y: 0, on: false };
@@ -280,7 +292,7 @@ export function createLiquidScene(
   };
 
   const placeDrops = (time: number, dt: number) => {
-    const grown = clamp01((uniforms.uIntro.value - 0.7) / 0.3);
+    const grown = clamp01((uniforms.uIntro.value - INTRO_FROM) / (1 - INTRO_FROM));
     for (let i = 0; i < 5; i++) {
       const a = i * 1.257 + time * (0.13 + 0.022 * i) * (i % 2 ? -1 : 1);
       const out = 0.05 + 0.38 * Math.pow(0.5 + 0.5 * Math.sin(time * (0.42 + i * 0.05) + i * 2.1), 2);
@@ -297,7 +309,7 @@ export function createLiquidScene(
     const fall = clamp01((c - 0.45) / 0.55);
     drops[5].set(0.12, -LENS_HALF_HEIGHT - 0.12 - 0.06 * clamp01(c / 0.45) - 0.30 * fall * fall, 0.05, 0.1 * clamp01(c / 0.4) * (1 - fall * fall) * grown);
 
-    const k = 1 - Math.exp(-dt * 9);
+    const k = 1 - Math.exp(-dt * 20);
     follow.x += (pointer.x - follow.x) * k;
     follow.y += (pointer.y - follow.y) * k;
     follow.r += ((pointer.on ? 0.13 : 0) - follow.r) * (1 - Math.exp(-dt * 6));
@@ -341,7 +353,7 @@ export function createLiquidScene(
     frames++;
     if (gap > 24) slow++;
     if (frames === 60) {
-      if (introT > 1 && slow > 24 && quality < QUALITY.length - 1) {
+      if (introT > 1 && slow > 12 && quality < QUALITY.length - 1) {
         quality++;
         resize();
       }
@@ -349,9 +361,9 @@ export function createLiquidScene(
     }
 
     introT += dt;
-    uniforms.uIntro.value = easeInOut(clamp01(introT / 2.2));
-    waveT = Math.min(1, waveT + dt / 1.3);
-    uniforms.uWave.value = easeInOut(waveT);
+    uniforms.uIntro.value = INTRO_FROM + (1 - INTRO_FROM) * easeInOut(clamp01(introT / INTRO_SECONDS));
+    waveT = Math.min(1, waveT + dt / WAVE_SECONDS);
+    uniforms.uWave.value = waveAt(waveT);
     uniforms.uTime.value += dt;
     placeDrops(uniforms.uTime.value, dt);
     draw();
@@ -394,9 +406,8 @@ export function createLiquidScene(
     if (e.pointerType !== "mouse") onOut();
   }
 
-  // Compile in the background: doing it on the first draw would freeze the page.
   let disposed = false;
-  renderer.compileAsync(scene, camera).then(() => {
+  compiled.then(() => {
     if (disposed) return;
     ready = true;
     draw();
@@ -410,7 +421,7 @@ export function createLiquidScene(
       uniforms.uFrom.value.copy(uniforms.uTo.value);
       uniforms.uTo.value.copy(next);
       waveT = opts.still ? 1 : 0;
-      uniforms.uWave.value = waveT;
+      uniforms.uWave.value = waveAt(waveT);
       if (!raf) draw();
     },
     dispose() {

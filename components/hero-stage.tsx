@@ -77,7 +77,7 @@ export function HeroStage({
     wipe.style.background = color;
     const anim = wipe.animate(
       { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxR}px at ${x}px ${y}px)`] },
-      { duration: 1100, easing: "cubic-bezier(0.76, 0, 0.24, 1)" }
+      { duration: 750, easing: "cubic-bezier(0.3, 0, 0.2, 1)" }
     );
     anim.onfinish = () => {
       base.style.background = color; // the wipe itself goes back to being clipped away
@@ -135,7 +135,7 @@ export function HeroStage({
       </section>
       <div className="relative h-[max(76px,8.34vw)]">
         <DripEdge
-          className="transition-colors delay-500 duration-500"
+          className="transition-colors delay-300 duration-300"
           style={{ color: tint(products[index].shade, FIELD) }}
         />
       </div>
